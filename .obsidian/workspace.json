@@ -15,7 +15,7 @@
               "state": {
                 "file": "Home.md",
                 "mode": "preview",
-                "source": true
+                "source": false
               }
             }
           }
@@ -148,17 +148,18 @@
   },
   "active": "99e440c0525073cf",
   "lastOpenFiles": [
-    "Java/Java.md",
+    "git.md",
     "Home.md",
-    "nosql/nosql.md",
-    "sql/sql.md",
-    "docker/docker.md",
-    "js/nodejs.md",
-    "cf/cf-cli.md",
-    "git/git.md",
+    "_Footer.md",
+    "cf-cli.md",
+    "Java.md",
+    "nosql.md",
+    "sql.md",
+    "docker.md",
+    "nodejs.md",
     "().md",
     "README.md",
-    "js/react.md",
+    "react.md",
     "js",
     "[[git]].md",
     "cloud-foundry/cf-cli.md",
