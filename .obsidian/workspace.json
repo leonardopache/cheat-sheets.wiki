@@ -14,25 +14,12 @@
               "type": "markdown",
               "state": {
                 "file": "Home.md",
-                "mode": "source",
-                "source": false
-              }
-            }
-          },
-          {
-            "id": "350a41033b26faae",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "cf/cf-cli.md",
-                "mode": "source",
+                "mode": "preview",
                 "source": true
               }
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -98,7 +85,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "cf/cf-cli.md",
+                "file": "Home.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -115,7 +102,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "cf/cf-cli.md",
+                "file": "Home.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -138,7 +125,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "cf/cf-cli.md"
+                "file": "Home.md"
               }
             }
           }
@@ -159,10 +146,28 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "350a41033b26faae",
+  "active": "99e440c0525073cf",
   "lastOpenFiles": [
+    "Java/Java.md",
     "Home.md",
+    "nosql/nosql.md",
+    "sql/sql.md",
+    "docker/docker.md",
+    "js/nodejs.md",
     "cf/cf-cli.md",
+    "git/git.md",
+    "().md",
+    "README.md",
+    "js/react.md",
+    "js",
+    "[[git]].md",
+    "cloud-foundry/cf-cli.md",
+    "sql",
+    "nosql",
+    "Java",
+    "git",
+    "docker",
+    "cloud-foundry",
     "cf"
   ]
 }

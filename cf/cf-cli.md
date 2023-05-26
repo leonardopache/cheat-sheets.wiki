@@ -1,4 +1,5 @@
-<p style="text-align: right;"> [[Home]]</p> [[Home]]
+[[Home]]
+
 ```sh
 # Login to cloud Foundry Instance
 cf login --sso

@@ -1,4 +1,9 @@
-Welcome to the cheat-sheets wiki!
 ### Useful cheatsheets that help me in some situations.
-- [CloudFoundry - working in progress..](https://github.com/leonardopache/cheat-sheets/blob/master/cloud-foundry/cf-cli.md)
-- [[cf-cli]]
+
+- [Git commands](git)
+- [Cloud Foundry](cf-cli)
+- [NodeJs - working in progress..](nodejs)
+- [Docker - working in progress..](docker)
+- [SQL - working in progress..](sql)
+- [NoSql - working in progress..](nosql)
+- [Java - working in progress..](java)
