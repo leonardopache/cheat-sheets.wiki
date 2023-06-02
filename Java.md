@@ -399,6 +399,45 @@ Flux<String> stringFlux = monoWithList
         .flatMapIterable(Function.identity());
 ```
 
+From List to Flux 
+```java
+var list = List.of("a", "b", "c", "d");
+Flux<String> sequence = Flux.fromIterable(list);
+```
+
+Mono Flux Delays 
+```java
+//delay onNext call based on the duration
+Mono.just(1, 2, 3)
+	.delay(Duration.ofSeconds(2));
+
+//delay the element based on the duration (the first will wait the time before)
+Mono.just(1, 2, 3)
+	.delayElement(Duration.ofSeconds(2));
+
+Flux.just(1, 2, 3)
+	.delayElement(Duration.ofSeconds(2));
+
+//delay the subscription
+Mono.just(1, 2, 3)
+	.delaySubscription(Duration.ofSeconds(2));
+
+Flux.just(1, 2, 3)
+	.delaySubscription(Duration.ofSeconds(2));
+
+//Delay until the publisher send signal or complete
+Mono.just(1, 2, 3)
+	.delaySubscription(Mono.delay(Duration.ofSeconds(2)));
+
+Flux.just(1, 2, 3)
+	.delaySubscription(Flux.just(1, 2, 3).delayElements(Duration.ofSeconds(2)));
+
+//delay Sequence will delay all sequence with the time. Split the time by elements
+Flux.just(1, 2, 3)
+	.delaySequence(Duration.ofSeconds(2));
+
+```
+
 ###### #serviceFactory
 ```Java
 @Service  
