@@ -47,3 +47,23 @@ cf scale APP_NAME --process pn -i [COUNT]
 # Display the buildpacks available
 cf buildpacks
 ```
+Create SSH tunnel
+```
+cf logion --sso
+cf target [-o ORG] [-s SPACE]
+cf apps
+cf env
+cf ssh [APP-NAME] -L [LOCAL_PORT]:[INSTANCE_PSQL_HOST]:[INSTANCE_PSQL_PORT]
+
+```
+
+Deploy app into CF
+```
+-- Login
+cf logion --sso
+
+cf target [-o ORG] [-s SPACE]
+
+
+
+```

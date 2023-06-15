@@ -8,12 +8,13 @@
         "type": "tabs",
         "children": [
           {
-            "id": "c9b872e6f6a0ac46",
+            "id": "fb164f63f72bf179",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
                 "file": "react.md",
+                "file": "cf-cli.md",
                 "mode": "source",
                 "source": false
               }
@@ -86,6 +87,7 @@
               "type": "backlink",
               "state": {
                 "file": "react.md",
+                "file": "cf-cli.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -103,6 +105,7 @@
               "type": "outgoing-link",
               "state": {
                 "file": "react.md",
+                "file": "cf-cli.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -125,7 +128,8 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "react.md"
+                "file": "react.md",
+                "file": "cf-cli.md"
               }
             }
           }
@@ -146,9 +150,10 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "c9b872e6f6a0ac46",
+  "active": "fb164f63f72bf179",
   "lastOpenFiles": [
     "nodejs.md",
+    "Java.md",
     "Home.md",
     "Java.md",
     "git.md",
