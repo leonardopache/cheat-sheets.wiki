@@ -231,7 +231,8 @@ class DeviceResponse{
 } 
 ```
 ```Java
-// Place holder class to use @JsonDeserialize(using = DeviceCustomDeserializer.class) with also @JsonRootName("devices")  DevicesResponse.java
+// Place holder class to use @JsonDeserialize(using = DeviceCustomDeserializer.class) 
+// with also @JsonRootName("devices")  DevicesResponse.java
 
 @JsonRootName("devices")
 @JsonIgnoreProperties(ignoreUnknown = true)

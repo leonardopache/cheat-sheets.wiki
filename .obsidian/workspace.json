@@ -4,20 +4,15 @@
     "type": "split",
     "children": [
       {
-        "id": "517d36d615f55d9f",
+        "id": "1b8644991e179286",
         "type": "tabs",
         "children": [
           {
-            "id": "fb164f63f72bf179",
+            "id": "252c4b19f4c492cb",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "react.md",
-                "file": "cf-cli.md",
-                "mode": "source",
-                "source": false
-              }
+              "type": "empty",
+              "state": {}
             }
           }
         ]
@@ -86,8 +81,6 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "react.md",
-                "file": "cf-cli.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -104,8 +97,6 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "react.md",
-                "file": "cf-cli.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -127,10 +118,7 @@
             "type": "leaf",
             "state": {
               "type": "outline",
-              "state": {
-                "file": "react.md",
-                "file": "cf-cli.md"
-              }
+              "state": {}
             }
           }
         ]
@@ -150,21 +138,20 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "fb164f63f72bf179",
+  "active": "252c4b19f4c492cb",
   "lastOpenFiles": [
+    "Java.md",
+    "react.md",
+    "cf-cli.md",
     "nodejs.md",
-    "Java.md",
     "Home.md",
-    "Java.md",
     "git.md",
     "_Footer.md",
-    "cf-cli.md",
     "nosql.md",
     "sql.md",
     "docker.md",
     "().md",
     "README.md",
-    "react.md",
     "js",
     "[[git]].md",
     "cloud-foundry/cf-cli.md",
