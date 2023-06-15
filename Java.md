@@ -498,3 +498,21 @@ public class BasketballService extends BallService {
     }
 }
 ```
+Generic method
+```java
+
+public static final List<Character> charList = "hello world people!!".chars()
+							.mapToObj(c -> (char) c).toList();
+
+public static final List<Integer> intList = 
+							Stream.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).toList();
+
+public static <T> List<T> callRecursively(int limit, int start, List<T> bucket) {
+	bucket.addAll((List<T>) intList.subList(start, start + limit));
+	bucket.stream().forEach(i -> System.out.print(i));
+	if (start < intList.size() - 1) {
+		callRecursively(limit, start + limit, bucket);
+	}
+	return bucket;
+}
+```
