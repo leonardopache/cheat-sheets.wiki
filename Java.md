@@ -130,6 +130,7 @@ BigDecimal sumComplex = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ON
 ###### #jackson
 ###### #JsonRootName 
 
+
 ```JSON
 {
 	"wrapper_element": {
@@ -215,6 +216,15 @@ class DeviceResponse{
 ```
 
 ###### #JsonDeserialize 
+
+Json Deserializer To HashMap using Annotation [link](https://www.baeldung.com/jackson-annotations)
+
+```Java
+@JsonAnySetter  
+private Map<String, List<String>> mapp;
+```
+
+Custom Deserializer
 ```Json
 {
 	"devices": {
