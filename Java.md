@@ -427,7 +427,7 @@ Mono.just(1, 2, 3)
 	.delayElement(Duration.ofSeconds(2));
 
 Flux.just(1, 2, 3)
-	.delayElement(Duration.ofSeconds(2));
+	.delayElements(Duration.ofSeconds(2));
 
 //delay the subscription
 Mono.just(1, 2, 3)
