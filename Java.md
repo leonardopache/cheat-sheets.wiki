@@ -15,6 +15,8 @@
 6. [Spring Service factory](#serviceFactory)
 7. [Design](#Design)
 	1. [Abstract Class Injection](#abstractClassInjection)
+8. [Collections](#Collections)
+	1. [Sorting](#Comparator)
 
 
 
@@ -40,6 +42,10 @@ System.out.println(n);
 ```
 
 ###### #stream
+##TODO list
+// Infinite Stream https://www.javadevjournal.com/java/infinite-stream-with-java-8/
+
+
 ```Java 
 /**  
  * Code to transformation of List<A<B>> to List<B<A>>  
@@ -345,6 +351,7 @@ StepVerifier.create(service.search(filterKey, value))
 
 ----
 ###### #Webflux 
+
 - Mono 
 ```java
 // Convet Mono<List<Object>> to List<Object>
@@ -449,7 +456,17 @@ Flux.just(1, 2, 3)
 
 ```
 
-###### #serviceFactory
+###### #Webflux_API
+- Web client connection
+
+- Client consumer sync and async services
+
+- Server infinite stream 
+
+
+
+###### #serviceFactory 
+
 ```Java
 @Service  
 public class ServiceFactory {  
@@ -526,4 +543,26 @@ public static <T> List<T> callRecursively(int limit, int start, List<T> bucket) 
 	}
 	return bucket;
 }
+```
+
+##### #Collections 
+##### #Comparator
+
+Ways to create a comparator
+```Java
+Arrays.asList(1,2,4,5).stream()
+	.sorted(Comparator.comparing(Integer::valueOf));
+
+// String sort
+Arrays.asList("Barcelona", "Madrid", "Paris").stream()
+	.sorted(Comparator.naturalOrder())
+	.sorted(Comparator.reverseOrder())
+	.sorted(String.CASE_INSENSITIVE_ORDER)
+	.sorted(Comparator.comparing(String::toString));
+
+// Objects sort
+Comparator<MyClass> byAge = Comparator.comparing(MyClass::getAttributeAge);
+list.stream().sorted(byAge);
+
+
 ```
