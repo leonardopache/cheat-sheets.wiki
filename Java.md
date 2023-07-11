@@ -3,6 +3,10 @@
 ## Contents
 1. [Lambda](#lambda)
 2. [Streams](#stream)
+	1. [Transformation of `List<a<b>> to List<b<a>>`](#streamReverse)
+	2. [Collect Max/Min with summarizing](#summarizingLong)
+	3. [Collect Partitioning](#partitioningBy)
+	4. [Stream reduce](#reduce)
 3. [Deserializer - Jackson](#jackson)
 	1. [@JsonRootName](#JsonRootName)
 	2. [@JsonUnwrapProperty (generic annotation)](#JsonUnwrapProperty)
@@ -12,6 +16,12 @@
 	2. [@Assertions](#Assertions)
 	3. [@Stepverifier](#Stepverifier)
 5. [Spring Reactive Webflux](#Webflux)
+	1. [Mono](#Mono)
+	2. [Mono ZIP](#MonoZip)
+	3. [Flux - fromIterable](#ListToFlux)
+	4. [Flux - fromStream]()
+	5. [Flux ZIP]()
+	6. [Mono/Flux delays](#Delay)
 6. [Spring Service factory](#serviceFactory)
 7. [Design](#Design)
 	1. [Abstract Class Injection](#abstractClassInjection)
@@ -23,7 +33,7 @@
 ----
 _My notes for the future_
 ```
-
+Collections of useful snipped used in some moment and kept as know-how...
 ```
 
 ----
@@ -35,10 +45,8 @@ _My notes for the future_
 ```
 
 ```java
-Arrays.asList(1,2,3,4).stream()
-.forEach( n -> { 
-System.out.println(n);
-});
+Arrays.asList (1, 2, 3, 4).stream ().forEach (System.out::println);
+
 ```
 
 ###### #stream
@@ -46,21 +54,22 @@ System.out.println(n);
 // Infinite Stream https://www.javadevjournal.com/java/infinite-stream-with-java-8/
 
 
-```Java 
+###### #streamReverse
+```Java
 /**  
  * Code to transformation of List<A<B>> to List<B<A>>  
  *     [A1[B1], A2[B1, B2], A3[B1, B2, B3]] => [B1[A1, A2, A3], B2[A2, A3], B3[A3]]
- * 
+ *
  */
 Map<Policy, List<Rule>> policiesAndRulesMap = allRuleFromAPI.stream()  
         .map(ruleAPI ->  
                 ruleAPI.getListOfPolicyFromAPI.stream()  
                         .flatMap(policyFromAPI -> Stream.of(PolicyMapper.map(policyFromAPI)))
                         .collect(Collectors.toMap(
-                        k -> k, 
+                        k -> k,
                         v -> Arrays.asList(RuleMapper.map(ruleAPI)))))
         .flatMap(map -> map.entrySet().stream()) // Stream of map to Stream of entries
-/** 
+/**
 *	PART 1  
 *     ([B1], [A1]),  
 *     ([B2], [A1]),  
@@ -70,13 +79,13 @@ Map<Policy, List<Rule>> policiesAndRulesMap = allRuleFromAPI.stream()
 *     ([B3], [A3])
 */
         .collect(Collectors.toMap(
-		        Entry::getKey, 
+		        Entry::getKey,
 		        v -> new ArrayList<>(v.getValue()),  
                 (left, right) -> {  
                     left.addAll(right);  
                     return left;  
                 })
-        ); // Group the entry::key and merge values with the same key 
+        ); // Group the entry::key and merge values with the same key
 /**
 *  PART 2  
 *     ([B1], [A1]),  
@@ -92,12 +101,13 @@ List<Policy> policiesResponse = policiesAndRulesMap.entrySet()
         })  
         .flatMap(entry -> Stream.of(entry.getKey()))  // get only key's
         .toList();
-/** 
+/**
 *  PART 3  
 *      [B1[A1], B2[A1,A2], B3[A1,A2,A3]
 */
 ```
 
+###### #summarizingLong
 ```Java
 // SummaryStatistics to get Max and Min for a list
 LongSummaryStatistics collect = bookings.stream()  
@@ -107,11 +117,12 @@ LongSummaryStatistics collect = bookings.stream()
         .collect(
 	        Collectors.summarizingLong(Long::longValue)
 	    );
-	    
+
 LocalDate from = LocalDate.ofEpochDay(collect.getMin());  
 LocalDate to = LocalDate.ofEpochDay(collect.getMax());
 ```
 
+###### #partitioningBy
 ```Java
 // PartitioningBy to collect
 Map<Boolean, List<Boolean>> collect = dates.stream()  
@@ -121,12 +132,13 @@ Map<Boolean, List<Boolean>> collect = dates.stream()
         );
 ```
 
+###### #reduce
 ```java
 // Stream to reduce
 BigDecimal sumEasy = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ONE))  
         .limit(20)  
         .reduce(BigDecimal.ZERO, BigDecimal::add);  
-  
+
 BigDecimal sumComplex = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ONE))  
         .limit(20)  
         .reduce(BigDecimal.ZERO, (a, b) -> a.add(b), BigDecimal::add);
@@ -134,7 +146,7 @@ BigDecimal sumComplex = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ON
 
 
 ###### #jackson
-###### #JsonRootName 
+###### #JsonRootName
 
 
 ```JSON
@@ -158,7 +170,7 @@ BigDecimal sumComplex = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ON
 record SomeDTO(
 	@JsonProperty("boolean_attribute") boolean booleanAttribute,  
 	@JsonProperty("result_type_car")  
-	@JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY) 
+	@JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
 	List<Car> cars) {}
 ```
 
@@ -179,7 +191,7 @@ record SomeDTO(
 			}
 		]
 	}
-} 
+}
 ```
 ```Java
 // Generic annotation for deserialization JsonUnwrapProperty.java
@@ -193,7 +205,7 @@ public @interface JsonUnwrapProperty {
 public class JsonUnwrapPropertyDeserializer extends JsonDeserializer<Object> implements ContextualDeserializer {
 	private JavaType unwrappedJavaType;
 	private String unwrappedProperty;
-	
+
 	@Override
 	public JsonDeserializer<?> createContextual(DeserializationContext deserializationContext, BeanProperty beanProperty)
 		throws JsonMappingException {
@@ -201,7 +213,7 @@ public class JsonUnwrapPropertyDeserializer extends JsonDeserializer<Object> imp
 		unwrappedJavaType = beanProperty.getType();
 		return this;
 	}
-	
+
 	@Override
 	public Object deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException {
 		ObjectNode treeNode = jsonParser.readValueAsTree();
@@ -221,7 +233,7 @@ class DeviceResponse{
 	}
 ```
 
-###### #JsonDeserialize 
+###### #JsonDeserialize
 
 Json Deserializer To HashMap using Annotation [link](https://www.baeldung.com/jackson-annotations)
 
@@ -244,10 +256,10 @@ Custom Deserializer
 			}
 		]
 	}
-} 
+}
 ```
 ```Java
-// Place holder class to use @JsonDeserialize(using = DeviceCustomDeserializer.class) 
+// Place holder class to use @JsonDeserialize(using = DeviceCustomDeserializer.class)
 // with also @JsonRootName("devices")  DevicesResponse.java
 
 @JsonRootName("devices")
@@ -259,7 +271,7 @@ public class DevicesResponse {
 // Custom Device Deserializer DeviceCustomDeserializer.java
 public class DeviceCustomDeserializer extends StdDeserializer<Set<OneDevice>> {
 	public DeviceCustomDeserializer() {
-		this(null); 
+		this(null);
 	}
 public DeviceCustomDeserializer(Class<?> vc) { super(vc);}
 
@@ -276,8 +288,8 @@ public Set<OneDevice> deserialize(JsonParser jsonparser, DeserializationContext 
 final Set<OneDevice> devices = (Set<OneDevice>) mapper.readValue(json, DevicesResponse.class);
 ```
 
-###### #junitjupter 
-###### #ParameterizedTest 
+###### #junitjupter
+###### #ParameterizedTest
 * Method source:
 ```Java
 private static Stream<Arguments> provideArgsForTest() {  
@@ -292,7 +304,7 @@ void getNetworkObjects(Object expectedResponse, String key, String value) {
 ```
 * Annotation Value source
 ```Java
-@ParameterizedTest 
+@ParameterizedTest
 @ValueSource(strings = {"", " ", null})
 void isStringTest(String value) {
 ...
@@ -312,7 +324,7 @@ void isStringWhatExpectedTest(String value, boolean expected) {
 }
 ```
 
-###### #Assertions 
+###### #Assertions
 ```Java
 Throwable runtime = Assertions.assertThrows(  
         ApiBadRequestException.class,  
@@ -328,11 +340,11 @@ Assertions.assertAll(
 ```
 
 ###### #Stepverifier
-```Java 
+```Java
 // On ERROR
 Mockito.when(teamRepository.findByName(Mockito.anyString()))
 	.thenReturn(Mono.empty());
-           
+          
 StepVerifier
            .create(teamService.findByName("some name"))
            .expectErrorMatches(error -> error instanceof TeamServiceException)
@@ -350,16 +362,16 @@ StepVerifier.create(service.search(filterKey, value))
 
 
 ----
-###### #Webflux 
-
-- Mono 
+###### #Webflux
+###### #Mono
+- Mono   
 ```java
 // Convet Mono<List<Object>> to List<Object>
 List<Object> block = myService.MethReturMonoListObject().block();
 ```
 
-```Java 
-// Adapter Mono<List<ResponseData>> from Mono<List<T>> 
+```Java
+// Adapter Mono<List<ResponseData>> from Mono<List<T>>
 Mono<List<ResponseData>> listMono = service.returnMonoListSomething(name, value)  
         .log()  
         .flatMapIterable(listSomething -> listSomething.stream()  
@@ -369,7 +381,7 @@ Mono<List<ResponseData>> listMono = service.returnMonoListSomething(name, value)
         .collectList();
 ```
 ```Java
-// Mono.Zip 
+// Mono.Zip
 Mono.zip(
 		// First List to zip, List Of Two
 		listOne.stream()  
@@ -377,7 +389,7 @@ Mono.zip(
                 service.getMonoTwoFromItemListOne(itemListOne)  
                     .doOnNext(two -> log.info("Retrieve Two Information :{}", two))  
                     .map(Two::nameFromTwo))  
-        .toList(), // Return List<Mono<Two>> 
+        .toList(), // Return List<Mono<Two>>
         // Second List to zip, For block the first list and cast to List<Two>
         // some magic to hold the execution until all items from first list is loaded
         data ->  
@@ -399,6 +411,7 @@ public Mono<List<Response>> getDataFromIntegration(String Key, String value) {
     } // Mapper A to Response
 ```
 
+###### #MonoZIP
 Mono Zip iteration
 ```Java
 List<Mono<List<SomeDto>>> logsFromSomewhere = new ArrayList<>();
@@ -411,19 +424,19 @@ Mono.zip(logsFromSomewhere, data ->
 ```
 
 ```Java
-// Convert Mono object of List to a Flux 
+// Convert Mono object of List to a Flux
 Mono<List<String>> monoWithList = Mono.empty();  
 Flux<String> stringFlux = monoWithList  
         .flatMapIterable(Function.identity());
 ```
-
-From List to Flux 
+###### #ListToFlux
+From List to Flux
 ```java
 var list = List.of("a", "b", "c", "d");
 Flux<String> sequence = Flux.fromIterable(list);
 ```
-
-Mono Flux Delays 
+###### #Delay
+Mono Flux Delays
 ```java
 //delay onNext call based on the duration
 Mono.just(1, 2, 3)
@@ -461,17 +474,17 @@ Flux.just(1, 2, 3)
 
 - Client consumer sync and async services
 
-- Server infinite stream 
+- Server infinite stream
 
 
 
-###### #serviceFactory 
+###### #serviceFactory
 
 ```Java
 @Service  
 public class ServiceFactory {  
     private final Map<ServiceType, IService> servicesMap = new HashMap<>();  
-  
+
     @Autowired  
     public ServiceFactory(List<IService> services) {  
         if (Objects.nonNull(services))  
@@ -479,7 +492,7 @@ public class ServiceFactory {
         else            
 	        throw new RuntimeException("List of IServices not found: ");  
     }  
-  
+
     public IService getInstance(ServiceType serviceType) {  
         IService serviceInstance = servicesMap.get(serviceType);  
         if (Objects.isNull(serviceInstance))  
@@ -493,7 +506,7 @@ public class ServiceFactory {
 ###### #Design  
 ###### #abstractClassInjection
 **Setter Injection**
-```Java 
+```Java
 public abstract class BallService {
 
     private LogRepository logRepository;
@@ -507,7 +520,7 @@ public abstract class BallService {
 ```
 **Constructor Injection**
 ```Java
-// Abstract class 
+// Abstract class
 public abstract class BallService {
 
     private RuleRepository ruleRepository;
@@ -532,7 +545,7 @@ Generic method
 public static final List<Character> charList = "hello world people!!".chars()
 							.mapToObj(c -> (char) c).toList();
 
-public static final List<Integer> intList = 
+public static final List<Integer> intList =
 							Stream.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).toList();
 
 public static <T> List<T> callRecursively(int limit, int start, List<T> bucket) {
@@ -545,7 +558,7 @@ public static <T> List<T> callRecursively(int limit, int start, List<T> bucket) 
 }
 ```
 
-##### #Collections 
+##### #Collections
 ##### #Comparator
 
 Ways to create a comparator
