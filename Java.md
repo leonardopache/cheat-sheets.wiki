@@ -7,25 +7,27 @@
 	2. [Collect Max/Min with summarizing](#summarizingLong)
 	3. [Collect Partitioning](#partitioningBy)
 	4. [Stream reduce](#reduce)
-3. [Deserializer - Jackson](#jackson)
+3. [Constraints Validators](#Validators)
+	1. [hibernate-validator or spring-boot-starter-validation](#constraints-validators)
+4. [Deserializer - Jackson](#jackson)
 	1. [@JsonRootName](#JsonRootName)
 	2. [@JsonUnwrapProperty (generic annotation)](#JsonUnwrapProperty)
 	3. [@JsonDeserialize(using = CustomDeserializer.class)](#JsonDeserialize)
-4. [Junit Jupter](#junitjupter)
+5. [Junit Jupter](#junitjupter)
 	1. [@ParameterizedTest unit test](#parameterizedTest)
 	2. [@Assertions](#Assertions)
 	3. [@Stepverifier](#Stepverifier)
-5. [Spring Reactive Webflux](#Webflux)
+6. [Spring Reactive Webflux](#Webflux)
 	1. [Mono](#Mono)
 	2. [Mono ZIP](#MonoZip)
 	3. [Flux - fromIterable](#ListToFlux)
 	4. [Flux - fromStream]()
 	5. [Flux ZIP]()
 	6. [Mono/Flux delays](#Delay)
-6. [Spring Service factory](#serviceFactory)
-7. [Design](#Design)
+7. [Spring Service factory](#serviceFactory)
+8. [Design](#Design)
 	1. [Abstract Class Injection](#abstractClassInjection)
-8. [Collections](#Collections)
+9. [Collections](#Collections)
 	1. [Sorting](#Comparator)
 
 
@@ -145,6 +147,17 @@ BigDecimal sumComplex = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ON
 ```
 
 
+###### #Validators 
+###### #constraints-validators
+- hibernate-validator or spring-boot-starter-validation
+```java 
+// @NotNull: a constrained _CharSequence_, _Collection_, _Map,_ or _Array_ is valid as long as it's not null, but it can be empty.
+@NotNull(message = "Name may not be null") private String name;
+// @NotEmpty: a constrained _CharSequence_, _Collection_, _Map,_ or _Array_ is valid as long as it's not null, and its size/length is greater than zero.
+@NotEmpty(message = "Name may not be empty") private String name;
+// @NotBlank: a constrained _String_ is valid as long as it's not null, and the trimmed length is greater than zero.
+@NotBlank(message = "Name may not be blank") private String name;
+```
 ###### #jackson
 ###### #JsonRootName
 
