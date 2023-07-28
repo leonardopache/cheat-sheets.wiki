@@ -7,6 +7,7 @@
 	2. [Collect Max/Min with summarizing](#summarizingLong)
 	3. [Collect Partitioning](#partitioningBy)
 	4. [Stream reduce](#reduce)
+	5. [NPE-Safe stream / collections](#null-safe-collections-stream)
 3. [Constraints Validators](#Validators)
 	1. [hibernate-validator or spring-boot-starter-validation](#constraints-validators)
 4. [Deserializer - Jackson](#jackson)
@@ -145,7 +146,24 @@ BigDecimal sumComplex = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ON
         .limit(20)  
         .reduce(BigDecimal.ZERO, (a, b) -> a.add(b), BigDecimal::add);
 ```
+##### #null-safe-collections-stream
 
+Complete description  [link](https://www.baeldung.com/java-null-safe-streams-from-collections)
+```java
+// Apache Commons CollectionUtils
+Collection<String> collection;
+emptyIfNull(collection).stream();
+
+// Java SE 8's Optional
+Collection<String> collection;
+List<String> l = Optional.ofNullable(collection)
+	.map(Collection::stream)
+	.orElseGet(Stream::empty)
+	.toList();
+
+List<String> l = Optional.ofNullable(collection)  
+	.orElseGet(Collections::emptyList);
+```
 
 ###### #Validators 
 ###### #constraints-validators
