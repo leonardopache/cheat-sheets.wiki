@@ -25,6 +25,8 @@
 	4. [Flux - fromStream]()
 	5. [Flux ZIP]()
 	6. [Mono/Flux delays](#Delay)
+	7. [Infinite stream and Take operation](#flux-infinite-take)
+	8. [Webflux API](#Webflux_API)
 7. [Spring Service factory](#serviceFactory)
 8. [Design](#Design)
 	1. [Abstract Class Injection](#abstractClassInjection)
@@ -500,12 +502,29 @@ Flux.just(1, 2, 3)
 
 ```
 
-###### #Webflux_API
-- Web client connection
+###### #Webflux_API 
+Web client connection
+Client consumer sync and async services
 
-- Client consumer sync and async services
+###### #flux-infinite-take
+```java
+// this produce an infinite call to my service each seconds until `BooleanExpressionValidatedWithMyServiceResponse` is TRUE
+Flux.zip(Flux.interval(Duration.ofMillis(1000)), 
+		Flux.fromStream(Stream.generate(() -> call.myService(parameterA))))  
+    .flatMap(Tuple2::getT2)
+    .takeUntil(returnOfMyService -> BooleanExpressionValidatedWithMyServiceResponse(returnOfMyService));
 
-- Server infinite stream
+// the same of above without the Flux.zip and without creating a Stream of function
+Flux.interval(Duration.ofMillis(1000))
+	.flatMap(ignore -> call.myService(parameterA))
+	.takeUntil(returnOfMyService -> BooleanExpressionValidatedWithMyServiceResponse(returnOfMyService));
+
+// Using multiple take operation. In this case reactor will emit onNext until the time of `take(period)` ends or takeUtil(validation) is true
+Flux.interval(Duration.ofMillis(1000))
+	.flatMap(ignore -> call.myService(parameterA))
+	.take(Duration.)
+	.takeUntil(returnOfMyService -> BooleanExpressionValidatedWithMyServiceResponse(returnOfMyService));
+```
 
 
 
