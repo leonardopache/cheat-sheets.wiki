@@ -522,7 +522,7 @@ Flux.interval(Duration.ofMillis(1000))
 // Using multiple take operation. In this case reactor will emit onNext until the time of `take(period)` ends or takeUtil(validation) is true
 Flux.interval(Duration.ofMillis(1000))
 	.flatMap(ignore -> call.myService(parameterA))
-	.take(Duration.)
+	.take(Duration.ofMinutes(3))
 	.takeUntil(returnOfMyService -> BooleanExpressionValidatedWithMyServiceResponse(returnOfMyService));
 ```
 
