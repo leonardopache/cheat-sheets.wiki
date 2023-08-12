@@ -34,7 +34,7 @@ Command  | Description
 |`$> git stash list`| To see the stash list|
 |`$> git stash pop`  \|\|  `$>git stash pop stash@{n} `|Apply the changes stashed and remove from stash list. `stash@{n}` choose N when more the one stash in the list|
 |`$> git stash apply`  \|\|  `$>git stash apply stash@{n} `| Apply the changes and keep it in the stash list. `stash@{n}` choose N when more the one stash in the list|
-|`$> git stash show`  \|\|  `$>git stash show -p `| See differences and `-p or --patch`  |
+|`$> git stash show stash@{N}`  \|\|  `$>git stash show -p stash@{N}`| See files on stash number and `-p or --patch` to see diff  |
 |`$> git reset HEAD -- <file or directory>`<br> `$> git restore --staged <file or directory>`|If you need to remove a single file from the staging area. Keep the changes|
 |`$> git init`<br>`$> git add . `<br>`$> git commit -m ""`<br>`$> git remote add origin <URL.git>`<br>`$> git branch --set-upstream-to=origin/<branch> <branch>`<br>`$> git pull --rebase` <br> `$> git push`|Push code to new repository|
 |`$> git fetch -p (prune)`|Remove ref for local branch not in remote |
