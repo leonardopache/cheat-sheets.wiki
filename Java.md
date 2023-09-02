@@ -8,6 +8,7 @@
 	3. [Collect Partitioning](#partitioningBy)
 	4. [Stream reduce](#reduce)
 	5. [NPE-Safe stream / collections](#null-safe-collections-stream)
+	6. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
 3. [Constraints Validators](#Validators)
 	1. [hibernate-validator or spring-boot-starter-validation](#constraints-validators)
 4. [Deserializer - Jackson](#jackson)
@@ -43,7 +44,7 @@ Collections of useful snipped used in some moment and kept as know-how...
 
 ----
 
-###### #lambda  
+#### #lambda  
 
 ```java
 (parameter1, parameter2) -> { code block }
@@ -54,11 +55,11 @@ Arrays.asList (1, 2, 3, 4).stream ().forEach (System.out::println);
 
 ```
 
-###### #stream
+----
+#### #stream
+
 ##TODO list
 // Infinite Stream https://www.javadevjournal.com/java/infinite-stream-with-java-8/
-
-
 ###### #streamReverse
 ```Java
 /**  
@@ -167,7 +168,24 @@ List<String> l = Optional.ofNullable(collection)
 	.orElseGet(Collections::emptyList);
 ```
 
-###### #Validators 
+
+
+----
+##### #stream-collectors-groupby
+```Java
+// Using collectors to group by Enum type and create an EnumMap
+public record SampleData(String name, StatusType status) { }  
+  
+enum StatusType { PENDING, CREATED, FAILED, CANCELED }
+
+groupByStatus(List<SampleData> dataSource) {  
+    return new EnumMap<>(dataSource.stream()  
+            .collect(Collectors.groupingBy(SampleData::status))  
+    );  
+}
+```
+----
+#### #Validators 
 ###### #constraints-validators
 - hibernate-validator or spring-boot-starter-validation
 ```java 
@@ -178,7 +196,8 @@ List<String> l = Optional.ofNullable(collection)
 // @NotBlank: a constrained _String_ is valid as long as it's not null, and the trimmed length is greater than zero.
 @NotBlank(message = "Name may not be blank") private String name;
 ```
-###### #jackson
+----
+#### #jackson
 ###### #JsonRootName
 
 
@@ -321,7 +340,8 @@ public Set<OneDevice> deserialize(JsonParser jsonparser, DeserializationContext 
 final Set<OneDevice> devices = (Set<OneDevice>) mapper.readValue(json, DevicesResponse.class);
 ```
 
-###### #junitjupter
+---
+#### #junitjupter
 ###### #ParameterizedTest
 * Method source:
 ```Java
@@ -395,7 +415,8 @@ StepVerifier.create(service.search(filterKey, value))
 
 
 ----
-###### #Webflux
+---
+#### #Webflux
 ###### #Mono
 - Mono   
 ```java
@@ -526,9 +547,10 @@ Flux.interval(Duration.ofMillis(1000))
 	.takeUntil(returnOfMyService -> BooleanExpressionValidatedWithMyServiceResponse(returnOfMyService));
 ```
 
+WIP Mono Errors https://www.youtube.com/watch?v=oQ7RF4MiaKg
 
-
-###### #serviceFactory
+----
+#### #serviceFactory
 
 ```Java
 @Service  
@@ -553,7 +575,8 @@ public class ServiceFactory {
 ```
 
 
-###### #Design  
+---
+#### #Design  
 ###### #abstractClassInjection
 **Setter Injection**
 ```Java
@@ -608,7 +631,8 @@ public static <T> List<T> callRecursively(int limit, int start, List<T> bucket) 
 }
 ```
 
-##### #Collections
+---
+### #Collections
 ##### #Comparator
 
 Ways to create a comparator

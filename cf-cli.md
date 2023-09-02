@@ -3,67 +3,110 @@
 ```sh
 # Login to cloud Foundry Instance
 cf login --sso
-```
 
-```sh
 # Select Space target from the Organization
 cf target [-o ORG] [-s SPACE]
-```
 
-```sh
 # Go into the app's project directory
 cd APP_NAME
-```
 
-```sh
 # Deploy the application
 cf push APP_NAME
-```
 
-```sh
 # Restarts the application 
 cf restart APP_NAME
-```
 
-```sh
 # Restages the application
 cf restage APP_NAME
-```
 
-```sh
+# Scales an app process with a count number
+cf scale APP_NAME --process pn -i [COUNT]
+
+# Display the buildpacks available
+cf buildpacks
+
+```
+### Logs
+```
 # Tail the log
 cf logs APP_NAME
 
 # Display recent logs and tasks
 cf logs APP_NAME --recent
-```
 
-```sh
-# Scales an app process with a count number
-cf scale APP_NAME --process pn -i [COUNT]
+# Filtering logs
+cf logs APP_NAME | grep INFO
 ```
-
-```sh
-# Display the buildpacks available
-cf buildpacks
-```
-Create SSH tunnel
+### Create SSH tunnel
 ```
 cf logion --sso
 cf target [-o ORG] [-s SPACE]
 cf apps
-cf env
+cf env [APP-NAME] | grep \"uri\"\:\ \"postgres\:
 cf ssh [APP-NAME] -L [LOCAL_PORT]:[INSTANCE_PSQL_HOST]:[INSTANCE_PSQL_PORT]
 
 ```
 
-Deploy app into CF
+### [WIP] Deploy app into CF
 ```
 -- Login
 cf logion --sso
 
 cf target [-o ORG] [-s SPACE]
 
+cf login --sso && cf target -o [ORG] -s [STAGE]
 
+```
+### Services
+```
+cf target -s [stage]
+cf services
+cf env [app-name]
+
+##### Unbind and bind services to application:
+cf unbind-service app-name service-name
+cf bind-service app-name service-name
+cf restage [app-name]  # to ensure that env variables changes take effects
+
+##### Create your service key to establish SSH access to your service instance
+cf create-service-key MY-DB EXTERNAL-ACCESS-KEY
+cf service-key MY-DB EXTERNAL-ACCESS-KEY
+
+
+```
+### APP 
+```
+cf target -s [stage]
+cf app [app-name]
+
+cf start [app-name]
+```
+### Restoring 
+```sh
+# List deployed revisions for an app
+cf app APP-NAME --guid
+cf curl /v3/apps/GUID/revisions/deployed
+
+# Retrieve a revision
+cf curl /v3/revisions/GUID
+# Roll back to a previous revision
+cf curl v3/deployments \
+    -X POST \
+    -d '{
+      "revision": {
+        "guid": "REVISION-GUID"
+      },
+      "relationships": {
+        "app": {
+          "data": {
+            "guid": "APP-GUID"
+          }
+        }
+      }
+    }'
+```
+### Curl
+[API-CF](https://v3-apidocs.cloudfoundry.org/version/3.36.0/index.html)
+```sh
 
 ```
