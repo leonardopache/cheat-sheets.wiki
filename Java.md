@@ -29,9 +29,10 @@
 	7. [Infinite stream and Take operation](#flux-infinite-take)
 	8. [Webflux API](#Webflux_API)
 7. [Spring Service factory](#serviceFactory)
-8. [Design](#Design)
+8. [Mono Error](#mono-error)
+9. [Design](#Design)
 	1. [Abstract Class Injection](#abstractClassInjection)
-9. [Collections](#Collections)
+10. [Collections](#Collections)
 	1. [Sorting](#Comparator)
 
 
@@ -546,8 +547,49 @@ Flux.interval(Duration.ofMillis(1000))
 	.take(Duration.ofMinutes(3))
 	.takeUntil(returnOfMyService -> BooleanExpressionValidatedWithMyServiceResponse(returnOfMyService));
 ```
+###### #mono-error
+```Java 
+//Mono.doOnError(e -> Log(e))
+void monoDoOnError(){  
+    Mono<Object> myMonoError = Mono.error(new Throwable("This mono got error!"))  
+            .doOnError(consError -> System.out.println(consError.getMessage()))  
+            .doOnNext(n -> System.out.println("There aren't execution after error!!"))  
+            .log();  
+  
+    StepVerifier.create(myMonoError)  
+            .expectError(Throwable.class)  
+            .verify();  
+}  
 
-WIP Mono Errors https://www.youtube.com/watch?v=oQ7RF4MiaKg
+//Mono.onErrorResume(Mono.just([something]))
+void monoOnErrorResume(){  
+    Mono<Object> myMonoError = Mono.error(new Throwable("This mono got error!"))  
+            .doOnError(consError -> System.out.println(consError.getMessage()))  
+            .onErrorResume(consError -> {  
+                //do something  
+                return Mono.just(consError.getMessage());  
+            })  
+            .doOnNext(n -> System.out.println("There are execution after error!!"))  
+            .log();  
+  
+    StepVerifier.create(myMonoError)  
+            .expectNextCount(1)  
+            .verifyComplete();  
+}  
+
+//Mono.OnErrorReturn([fallback value])
+void monoOnErrorReturn(){  
+    Mono<Object> myMonoError = Mono.error(new Throwable("This mono got error!"))  
+            .doOnError(consError -> System.out.println(consError.getMessage()))  
+            .onErrorReturn("FallbackValue")  
+            .doOnNext(n -> System.out.println(n))  
+            .log();  
+  
+    StepVerifier.create(myMonoError)  
+            .expectNextCount(1)  
+            .verifyComplete();  
+}
+```
 
 ----
 #### #serviceFactory
