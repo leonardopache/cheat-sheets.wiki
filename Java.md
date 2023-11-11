@@ -7,8 +7,9 @@
 	2. [Collect Max/Min with summarizing](#summarizingLong)
 	3. [Collect Partitioning](#partitioningBy)
 	4. [Stream reduce](#reduce)
-	5. [NPE-Safe stream / collections](#null-safe-collections-stream)
-	6. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
+	5. [Stream flatten](#flatmap)
+	6. [NPE-Safe stream / collections](#null-safe-collections-stream)
+	7. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
 3. [Constraints Validators](#Validators)
 	1. [hibernate-validator or spring-boot-starter-validation](#constraints-validators)
 4. [Deserializer - Jackson](#jackson)
@@ -22,12 +23,14 @@
 6. [Spring Reactive Webflux](#Webflux)
 	1. [Mono](#Mono)
 	2. [Mono ZIP](#MonoZip)
-	3. [Flux - fromIterable](#ListToFlux)
-	4. [Flux - fromStream]()
-	5. [Flux ZIP]()
-	6. [Mono/Flux delays](#Delay)
-	7. [Infinite stream and Take operation](#flux-infinite-take)
-	8. [Webflux API](#Webflux_API)
+	3. [Mono transformation](#mono-transform)
+	4. [Flux - fromIterable](#ListToFlux)
+	5. [Flux - fromStream]()
+	6. [Flux ZIP]()
+	7. [Mono/Flux delays](#Delay)
+	8. [PublishOn/SubscribeOne](#publishon-subscribeon)
+	9. [Infinite stream and Take operation](#flux-infinite-take)
+	10. [Webflux API](#Webflux_API)
 7. [Spring Service factory](#serviceFactory)
 8. [Mono Error](#mono-error)
 9. [Design](#Design)
@@ -150,6 +153,20 @@ BigDecimal sumComplex = Stream.iterate(BigDecimal.ZERO, z -> z.add(BigDecimal.ON
         .limit(20)  
         .reduce(BigDecimal.ZERO, (a, b) -> a.add(b), BigDecimal::add);
 ```
+###### #flatmap
+```Java
+var listOfListObjects = List.of(List.of(new Object()));  
+var ListObjects = listOfListObjects.stream()  
+        .flatMap(List::stream)  
+        .toList();
+
+//More complex
+listMerged.stream()                             // Stream<Root>
+        .map(f -> f.getFirstLevelElements())    // Stream<FirstLevelElement>
+        .map(s -> s.getSecondLevelElements())   // Stream<List<SecondLevelElement>>
+        .flatMap(List::stream)                  // Stream<SecondLevelElement>
+        .toList();                              // List<SecondLevelElement>
+```
 ##### #null-safe-collections-stream
 
 Complete description  [link](https://www.baeldung.com/java-null-safe-streams-from-collections)
@@ -171,7 +188,7 @@ List<String> l = Optional.ofNullable(collection)
 
 
 
-----
+----8
 ##### #stream-collectors-groupby
 ```Java
 // Using collectors to group by Enum type and create an EnumMap
@@ -478,14 +495,99 @@ Mono.zip(logsFromSomewhere, data ->
 )
 ```
 
+Mono Zip walking thru zipping 
+```Java
+var fwrlrList = ArrayList<String>();
+
+Mono.zip(
+		fwrlrList.stream()  
+			.map(fwrlr -> validateRequestValues(fwrlr)) //some method to return a Mono<Map<String, List<String>>> 
+			.toList(), //before .toList() Stream<Mono<String, List<String>>> 
+		data -> {  
+			var list = Arrays.stream(data).map(HashMap.class::cast).toList();  //recovery the list from first part
+			//manipulate the list as it's needed and return what you wants
+			var errorMap = new HashMap<String, List<String>>();
+			list.forEach(errorMap::putAll);
+			//remove empty map from the list
+			return errorMap.entrySet().stream()  
+					.filter(entry -> !entry.getValue().isEmpty())  
+					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));  
+		}) // result from ZIP is Mono<Map<String, List<String>>>
+		.flatMap(errorMap -> {  
+			if (Objects.nonNull(errorMap) && !errorMap.isEmpty()) {  
+				try {  
+					return Mono.error(new ApiBadRequestException(new ObjectMapper().writeValueAsString(errorMap)));  
+				} catch (JsonProcessingException e) {  
+					return Mono.error(new ApiRemoteCall5xxException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage()));  
+				}  
+			}  
+			return Mono.empty(); //Need to return something 
+		})
+
+// Sample 2
+Mono.zip(  
+        (List.of("12")).stream()  
+                .map(Mono::just)  
+                .toList(),  
+        data -> {  
+            var list = Arrays.stream(data).map(String.class::cast).toList();  
+            var r = new ArrayList<Integer>();  
+            list.forEach(str -> r.add(Integer.parseInt(str)));  
+            return r;  
+        })  
+        .map(list -> {  
+            list.forEach(System.out::println);  
+            return list;  
+        });
+```
+
+Mono Zip multiples observables
+```Java 
+Mono.zip(serviceSearchBy("design"),serviceSearchBy("verify"), serviceSearchBy("identify targets"))
+	.flatMap(data -> {
+		var listMerged = Stream.of(data.getT1(), data.getT2(), data.getT3())
+				.flatMap(List::stream)
+				.toList();
+		return Mono.just(listMerged);  
+	});
+
+// if has some dependenci for execution
+Mono.zip(serviceSearchBy("design"),serviceSearchBy("verify")).zipWhen(data -> serviceSearchBy("identify targets"))
+	.flatMap(data -> {
+	    var listMerged = Stream.of(data.getT1().getT1(),      //data from ZIP T1
+									data.getT1().getT2(),     //data from ZIP T2
+								    data.getT2())            //data from ZIPWHEN T1
+			    .flatMap(List::stream)
+				.toList();
+    return Mono.just(listMerged);  
+} );
+```
+###### #mono-transform
+
+> Transformation: List of Monos to Mono List
+```Java
+// List<Mono<Object>> => Mono<List<Object>>
+Flux.fromIterable(myListOfMonos())    //Flux<Mono<Object>>
+        .flatMap(Function.identity()) //Flux<Object>
+		.collectList())               //Mono<List<Object>>
+
+```
 ```Java
 // Convert Mono object of List to a Flux
 Mono<List<String>> monoWithList = Mono.empty();  
 Flux<String> stringFlux = monoWithList  
         .flatMapIterable(Function.identity());
 ```
+> Stream of Mono of Object to List of Objects
+```java
+var listOfObjects = Mono.zip(objectsList.stream().map(this::returnMonoOfObject).toList(),  
+         data -> Arrays.stream(data).map(Object.class::cast).toList()))
+ // elements in both list are a copy
+ listOfObjects == objectsList
+```
+
 ###### #ListToFlux
-From List to Flux
+> From List to Flux
 ```java
 var list = List.of("a", "b", "c", "d");
 Flux<String> sequence = Flux.fromIterable(list);
@@ -528,6 +630,59 @@ Flux.just(1, 2, 3)
 Web client connection
 Client consumer sync and async services
 
+###### #publishon-subscribeon
+```Java 
+// PublishOn is used to change the task execution context for the all operations or until find another PublishOn. To do this the Scheduler is used.
+// Schedulers.immediate() => execute using the same thread that call subscribe.  
+    coldFluxOfNumbers  
+            .publishOn(Schedulers.immediate())  
+            .map(num -> {  
+                log.info("Execution for {} by thread {}", num, Thread.currentThread().getName());  
+                return num;  
+            })
+            
+// Schedulers.single() => single and reusable thread is created.  
+    coldFluxOfNumbers  
+            .publishOn(Schedulers.single())  
+            .map(num -> {  
+                log.info("Execution for {} by thread {}", num, Thread.currentThread().getName());  
+                return num;  
+            })
+            
+// Schedulers.newSingle() => a dedicated single thread just for the caller.  
+    coldFluxOfNumbers  
+            .publishOn(Schedulers.newSingle("new-single"))  
+            .map(num -> {  
+                log.info("Execution for {} by thread {}", num, Thread.currentThread().getName());  
+                return num;  
+            })
+
+// Schedulers.boundedElastic() => This thread pool contains 10 * number of CPU cores you have.  
+    coldFluxOfNumbers  
+            .publishOn(Schedulers.boundedElastic())  
+            .map(num -> {  
+                log.info("Execution for {} by thread {}", num, Thread.currentThread().getName());  
+                return num;  
+            })  
+  
+// Schedulers.parallel() => It creates as many workers as you have CPU cores.  
+    coldFluxOfNumbers  
+            .publishOn(Schedulers.parallel())  
+            .map(num -> {  
+                log.info("Execution for {} by thread {}", num, Thread.currentThread().getName());  
+                return num;  
+            })
+              
+// SubscribeOn is used to change the context of the emission. This method will change the thread which is subscribed. The Schedulers also are used.
+coldFluxOfNumbers  
+        .publishOn(Schedulers.parallel())  
+        .map(num -> {  
+            log.info("Execution for {} by thread {}", num, Thread.currentThread().getName());  
+            return num;  
+        })  
+        .subscribeOn(Schedulers.newSingle("new-pipe"))  
+        .subscribe();
+```
 ###### #flux-infinite-take
 ```java
 // this produce an infinite call to my service each seconds until `BooleanExpressionValidatedWithMyServiceResponse` is TRUE
@@ -546,45 +701,83 @@ Flux.interval(Duration.ofMillis(1000))
 	.flatMap(ignore -> call.myService(parameterA))
 	.take(Duration.ofMinutes(3))
 	.takeUntil(returnOfMyService -> BooleanExpressionValidatedWithMyServiceResponse(returnOfMyService));
+
+// Use Take and TakeUntil to simulate background batch process
+public Mono<Order> createOrder(OrderDTO request) {  
+    return repository.save(request.toEntity())  
+		.zipWhen(entity -> {  
+			if("pending".equalsIgnoreCase(entity.getStatus())){  
+				CompletableFuture.supplyAsync(() -> processInBackground(entity));  
+			}  
+			return Mono.just(entity);  
+		})  
+		.map(Tuple2::getT1);  
+}
+
+private Disposable processInBackground(Order entity) {  
+    log.info("==> process started: {} ", entity);  
+    return Flux.interval(Duration.ofSeconds(10))  
+		.flatMap(ignore -> Mono.just(entity))  
+		.take(Duration.ofMinutes(1))  
+		.doOnNext(x -> log.info("==> process running:{} ", x))  
+		.publishOn(Schedulers.boundedElastic())  
+		.takeUntil(ent -> ent.getStatus().equalsIgnoreCase("completed"))  
+		.map(ent -> {  
+			if (new Random().nextInt(5) % 2 == 0) {  
+				ent.setStatus("completed");  
+			}  
+			return ent;  
+		})  
+		.doOnComplete(() -> {  
+			if ("pending".equalsIgnoreCase(entity.getStatus())) {  
+				entity.setStatus("FAILURE");  
+			}  
+			repository.save(entity).subscribe();  
+			log.info("==> process finished: {} ", entity);  
+		})  
+		.doOnError(err -> log.error(err.getMessage()))  
+		.subscribe();  
+}
+
+
 ```
 ###### #mono-error
+https://stackoverflow.com/questions/67531829/how-to-handle-errors-in-reactive-spring-webflux
 ```Java 
 //Mono.doOnError(e -> Log(e))
-void monoDoOnError(){  
+void monoDoOnError() {  
     Mono<Object> myMonoError = Mono.error(new Throwable("This mono got error!"))  
             .doOnError(consError -> System.out.println(consError.getMessage()))  
             .doOnNext(n -> System.out.println("There aren't execution after error!!"))  
-            .log();  
-  
+            .log();
     StepVerifier.create(myMonoError)  
             .expectError(Throwable.class)  
             .verify();  
 }  
 
 //Mono.onErrorResume(Mono.just([something]))
-void monoOnErrorResume(){  
+void monoOnErrorResume() {  
     Mono<Object> myMonoError = Mono.error(new Throwable("This mono got error!"))  
             .doOnError(consError -> System.out.println(consError.getMessage()))  
             .onErrorResume(consError -> {  
                 //do something  
+                System.out.println("I know the error -> "+consError.getMessage());  
                 return Mono.just(consError.getMessage());  
             })  
             .doOnNext(n -> System.out.println("There are execution after error!!"))  
             .log();  
-  
     StepVerifier.create(myMonoError)  
             .expectNextCount(1)  
             .verifyComplete();  
-}  
+} 
 
 //Mono.OnErrorReturn([fallback value])
-void monoOnErrorReturn(){  
+void monoOnErrorReturn() {  
     Mono<Object> myMonoError = Mono.error(new Throwable("This mono got error!"))  
             .doOnError(consError -> System.out.println(consError.getMessage()))  
-            .onErrorReturn("FallbackValue")  
+            .onErrorReturn("I don't care about error and return provide a FallbackValue")  
             .doOnNext(n -> System.out.println(n))  
             .log();  
-  
     StepVerifier.create(myMonoError)  
             .expectNextCount(1)  
             .verifyComplete();  

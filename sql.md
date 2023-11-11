@@ -137,3 +137,15 @@ SELECT
 	substring(s.name, 2) as part2
 FROM MyTable s
 ```
+----
+
+###### PG Commands pSql
+```sql
+-- connect to db
+-- show tables
+-- show table schema
+-- select 
+-- clear table
+-- update 
+
+```
