@@ -20,6 +20,7 @@ Command  | Description
 |`$> git checkout -- <archivo> `|Reset file|
 |`$> git log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit`|Such a beautiful graph historic|
 |`$> git diff --name-only branch1 branch2`|Just file names, without print the content diff|
+|`$> git diff --stat hash1/branch1 hash2/branch2`|Show the statistics of difference between two commits or branches|
 |`$> git merge --abort` \|\| `git reset --hard`|...|
 |`$> git checkout HEAD -- my-file`|Reset to head only one file |
 |`$> git config --get remote.origin.url` <br> `$> git config --global -e`|Show complete URL of repository <br> Open editor with config global information|

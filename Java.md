@@ -782,6 +782,18 @@ void monoOnErrorReturn() {
             .expectNextCount(1)  
             .verifyComplete();  
 }
+
+// onErrorContinue((err, obj) -> void)
+void monoOnErrorContinue() {  
+    Mono<Object> myMonoError = Mono.error(new Throwable("This mono got error!"))  
+            .doOnError(consError -> System.out.println(consError.getMessage()))  
+            .onErrorContinue((error, obj) -> System.out.print("I care about error, log it, but just skip the failure."))  
+            .doOnNext(n -> System.out.println(n))  
+            .log();  
+    StepVerifier.create(myMonoError)  
+            .expectNextCount(1)  
+            .verifyComplete();  
+}
 ```
 
 ----

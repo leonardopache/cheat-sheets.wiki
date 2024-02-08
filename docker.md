@@ -1,7 +1,7 @@
 [[Home]]
 
 # Docker Cheatsheet
-
+#### PostgresDB
 ```sh
 docker run \
     --name myPostgresDb \
@@ -11,3 +11,12 @@ docker run \
     -e POSTGRES_DB=postgresDB \
     -d postgres
 ```
+
+#### MongoDB
+```sh
+docker run \
+    --name myMongoDb \
+    -p 17017:27017 \
+    -d mongo:latest
+```
+
