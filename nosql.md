@@ -15,20 +15,20 @@ mongoimport --uri="mongodb://[user]:[pwd]@[mgdb-host]:27017/[db]"  --collection=
 ```
 
 Super basic collections query
-```
-// Connection 
+```sh
+# Connection 
 mongosh "uri"
 
-// Show all dbs
+# Show all dbs
 show dbs
 
-// Show all collection name from the db
+# Show all collection name from the db
 db.getCollectionNames()
 
-// Search
+# Search
 db.devices.find({})
 db.mycollection.find({"property-to-filter":{$exists:true}});
-// search by value in property List
+# search by value in property List
 db.mycollection.find({"prop-list": {$elemMatch: { $in: ["list-value"] }}})
 db.mycollection.find({"prop-list": {$in: ["list-value"] }})
 
