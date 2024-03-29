@@ -6,10 +6,11 @@
 	1. [Transformation of `List<a<b>> to List<b<a>>`](#streamReverse)
 	2. [Collect Max/Min with summarizing](#summarizingLong)
 	3. [Collect Partitioning](#partitioningBy)
-	4. [Stream reduce](#reduce)
-	5. [Stream flatten](#flatmap)
-	6. [NPE-Safe stream / collections](#null-safe-collections-stream)
-	7. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
+	4. [Collect Counting](#collectors-downstream)
+	5. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
+	7. [Stream reduce](#reduce)
+	8. [Stream flatten](#flatmap)
+	9. [NPE-Safe stream / collections](#null-safe-collections-stream)
 3. [Constraints Validators](#Validators)
 	1. [hibernate-validator or spring-boot-starter-validation](#constraints-validators)
 4. [Deserializer - Jackson](#jackson)
@@ -141,6 +142,33 @@ Map<Boolean, List<Boolean>> collect = dates.stream()
 	        Collectors.partitioningBy(booking -> Objects.nonNull(booking))
         );
 ```
+###### #collectors-downstream
+```Java
+// Usage of Collectors.counting() as downstream function in another collector
+Map<String, Long> soldCopiesStats = books.stream()
+	.filter(book -> book.getSoldCopies() > 35)
+	.collect(Collectors.groupingBy(Book::getAuthor, Collectors.counting()));
+```
+##### #stream-collectors-groupby
+https://www.baeldung.com/java-groupingby-collector
+```Java
+// Using collectors to group by Enum type and create an EnumMap
+public record SampleData(String name, StatusType status) { }  
+  
+enum StatusType { PENDING, CREATED, FAILED, CANCELED }
+
+groupByStatus(List<SampleData> dataSource) {  
+    return new EnumMap<>(dataSource.stream()  
+            .collect(Collectors.groupingBy(SampleData::status))  
+    );  
+}
+```
+```Java
+// Grouping in Map key Type
+
+Map<Tuple, List<BlogPost>> postsPerTypeAndAuthor = posts.stream() 
+	.collect(groupingBy(post -> new Tuple(post.getType(), post.getAuthor())));
+```
 
 ###### #reduce
 ```java
@@ -189,19 +217,7 @@ List<String> l = Optional.ofNullable(collection)
 
 
 ----8
-##### #stream-collectors-groupby
-```Java
-// Using collectors to group by Enum type and create an EnumMap
-public record SampleData(String name, StatusType status) { }  
-  
-enum StatusType { PENDING, CREATED, FAILED, CANCELED }
 
-groupByStatus(List<SampleData> dataSource) {  
-    return new EnumMap<>(dataSource.stream()  
-            .collect(Collectors.groupingBy(SampleData::status))  
-    );  
-}
-```
 ----
 #### #Validators 
 ###### #constraints-validators
@@ -899,4 +915,16 @@ Comparator<MyClass> byAge = Comparator.comparing(MyClass::getAttributeAge);
 list.stream().sorted(byAge);
 
 
+```
+###### #Common-elements-arrays
+```Java
+// Find common elementes between 2 arrays with HashSet
+// Collections1.retainAll(Collections2)
+// Complexity: O(m+n) + Auxiliary: O(m+n)
+
+var set1 = new HashSet<>(Arrays.asList(1, 2, 3, 4));  
+var set2 = new HashSet<>(Arrays.asList(1, 9, 8, 4));  
+  
+set1.retainAll(set2);
+// set1 == [1, 4]
 ```
