@@ -38,6 +38,7 @@
 	1. [Abstract Class Injection](#abstractClassInjection)
 10. [Collections](#Collections)
 	1. [Sorting](#Comparator)
+11. [Cache](#cache)
 
 
 
@@ -142,6 +143,17 @@ Map<Boolean, List<Boolean>> collect = dates.stream()
 	        Collectors.partitioningBy(booking -> Objects.nonNull(booking))
         );
 ```
+
+```java
+// Collect partioning the result of a grouping
+Mapper<Integer, Mapper<Boolean, List<String>>> mapper = listOfObjects.stream()
+		.collect(Collectors.groupingBy(Object::id, 
+				 Collectors.partitioningBy(obj -> Objects.nonNull(obj.msg()))));
+
+List listOfObjctId1andMessageNotNull = mapper.get(1).get(true)
+List listOfObjctId1andMessageNull = mapper.get(1).get(true)
+
+```
 ###### #collectors-downstream
 ```Java
 // Usage of Collectors.counting() as downstream function in another collector
@@ -238,15 +250,15 @@ List<String> l = Optional.ofNullable(collection)
 ```JSON
 {
 	"wrapper_element": {
-	"boolean_attribute": false,
-	"result_type_car": {
-		"id": 1234,
-		"subject": "Super Car",
-		"model": "Opel",
-		"status": "NOT_IN_PRODUCTION",
-		"create_date": "2022-03-29T15:57:25.717+02:00",
-		"update_date": "2022-03-29T16:35:03.420+02:00",
-		"close_date": "2022-03-29T16:35:03.414+02:00"
+		"boolean_attribute": false,
+		"result_type_car": {
+			"id": 1234,
+			"subject": "Super Car",
+			"model": "Opel",
+			"status": "NOT_IN_PRODUCTION",
+			"create_date": "2022-03-29T15:57:25.717+02:00",
+			"update_date": "2022-03-29T16:35:03.420+02:00",
+			"close_date": "2022-03-29T16:35:03.414+02:00"
 		}
 	}
 }
@@ -509,6 +521,21 @@ Mono.zip(logsFromSomewhere, data ->
         .flatMap(List::stream)  
         .toList()
 )
+```
+Mono ZIP from List
+```java
+var listAsyncCold = myListObject.stream()  
+        .map(entry -> thirdApi.getTemperature(entry.getCity(), entry.getDate()))  
+        .toList();  
+
+//This Mono.zip will subscribe the listAsyncCold
+return Mono.zip(listAsyncCold, data ->  
+                Arrays.stream(data)  
+                        .map(obj -> (List<Temperature>) obj)  
+                        // As there are multiples call to thirdApi.getTemperature the response is List<List<Temperature>>
+                        .flatMap(List::stream)  
+                        .toList())  
+        .switchIfEmpty(Mono.just(Collections.emptyList()));
 ```
 
 Mono Zip walking thru zipping 
@@ -928,3 +955,8 @@ var set2 = new HashSet<>(Arrays.asList(1, 9, 8, 4));
 set1.retainAll(set2);
 // set1 == [1, 4]
 ```
+
+###### #cache
+Cache Strategy for reactive projects
+- https://www.baeldung.com/spring-webflux-cacheable
+- 

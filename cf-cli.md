@@ -110,3 +110,34 @@ cf curl v3/deployments \
 ```sh
 
 ```
+### Network policy
+```sh 
+
+# To add a policy that allows direct network traffic from one app to another, run:
+cf add-network-policy SOURCE-APP DESTINATION-APP -s DESTINATION-SPACE-NAME -o DESTINATION-ORG-NAME --protocol (tcp | udp) --port RANGE
+
+# To list the all the policies in your space, run:
+cf network-policies
+
+# To list the policies for an app, run:
+cf network-policies --source SOURCE-APP
+
+# To remove a policy that allows direct network traffic from an app, run:
+cf remove-network-policy SOURCE-APP DESTINATION-APP -s DESTINATION-SPACE-NAME -o DESTINATION-ORG-NAME --protocol PROTOCOL --port RANGE
+
+
+```
+### Internal container-to-container routes
+Cloud Foundry apps can communicate with each other securely and directly over internal routes that never leave the platform. Apps running on Windows cells cannot use internal, container-to-container routes.
+```sh
+# To create an internal route, run:
+cf map-route app apps.internal --hostname app
+
+# To see the hostname mapped, run:
+cf ssh app #entry container
+(inside container)$ host app.apps.internal
+
+# To resolve individual instances, prepend the index to the internal route.
+(inside container)$ host 1.app.apps.internal
+
+```
