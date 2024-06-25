@@ -32,5 +32,34 @@ db.mycollection.find({"property-to-filter":{$exists:true}});
 db.mycollection.find({"prop-list": {$elemMatch: { $in: ["list-value"] }}})
 db.mycollection.find({"prop-list": {$in: ["list-value"] }})
 
+# find in a composite id
+db.storeSnapImported.find({"_id.brandId": "L"})
+
+# group values of brandId and create a list of unique countryId and a list of the collection item 
+# commented if want to make some filtering before.
+db.storeSnap.aggregate([
+    // {
+    //     $match: { "_id.brandId": true }
+    // },
+    {
+        $group: {
+            _id: { $toUpper: "$_id.brandId" },
+            countries: {$addToSet: "$_id.countryId" },
+            stores: { $push: "$$ROOT" }  
+        }
+    }
+])
+
+# group by two id's (brandId and countryId) and cont the number of registry for each agrupation
+db.storeSnap.aggregate([ 
+	{ 
+		$group: { 
+			_id: { $toUpper: "$_id.brandId" }, 
+			countries: { $addToSet: "$_id.countryId" }, 
+			stores: {$sum:1} 
+		} 
+	}
+])
+
 
 ```
