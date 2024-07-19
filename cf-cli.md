@@ -62,6 +62,7 @@ cf login --sso && cf target -o [ORG] -s [STAGE]
 cf target -s [stage]
 cf services
 cf env [app-name]
+cf delete-servicce SERVICE_INSTANCE -f(optional)
 
 ##### Unbind and bind services to application:
 cf unbind-service app-name service-name
@@ -72,6 +73,9 @@ cf restage [app-name]  # to ensure that env variables changes take effects
 cf create-service-key MY-DB EXTERNAL-ACCESS-KEY
 cf service-key MY-DB EXTERNAL-ACCESS-KEY
 
+##### Create User provider service (https://cli.cloudfoundry.org/en-US/v6/create-user-provided-service.html)
+(cf cups) cf create-user-provided-service SERVICE_INSTANCE -p '{"key1":"value1","key2":"value2"}'
+cf service SERVICE_INSTANCE
 
 ```
 ### APP 

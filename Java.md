@@ -8,20 +8,21 @@
 	3. [Collect Partitioning](#partitioningBy)
 	4. [Collect Counting](#collectors-downstream)
 	5. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
+	6. [Stream TakeWhile](#takewhile)
 	7. [Stream reduce](#reduce)
 	8. [Stream flatten](#flatmap)
 	9. [NPE-Safe stream / collections](#null-safe-collections-stream)
-3. [Constraints Validators](#Validators)
+4. [Constraints Validators](#Validators)
 	1. [hibernate-validator or spring-boot-starter-validation](#constraints-validators)
-4. [Deserializer - Jackson](#jackson)
+5. [Deserializer - Jackson](#jackson)
 	1. [@JsonRootName](#JsonRootName)
 	2. [@JsonUnwrapProperty (generic annotation)](#JsonUnwrapProperty)
 	3. [@JsonDeserialize(using = CustomDeserializer.class)](#JsonDeserialize)
-5. [Junit Jupter](#junitjupter)
+6. [Junit Jupter](#junitjupter)
 	1. [@ParameterizedTest unit test](#parameterizedTest)
 	2. [@Assertions](#Assertions)
 	3. [@Stepverifier](#Stepverifier)
-6. [Spring Reactive Webflux](#Webflux)
+7. [Spring Reactive Webflux](#Webflux)
 	1. [Mono](#Mono)
 	2. [Mono ZIP](#MonoZip)
 	3. [Mono transformation](#mono-transform)
@@ -32,13 +33,14 @@
 	8. [PublishOn/SubscribeOne](#publishon-subscribeon)
 	9. [Infinite stream and Take operation](#flux-infinite-take)
 	10. [Webflux API](#Webflux_API)
-7. [Spring Service factory](#serviceFactory)
-8. [Mono Error](#mono-error)
-9. [Design](#Design)
+8. [Spring Service factory](#serviceFactory)
+9. [Mono Error](#mono-error)
+10. [Design](#Design)
 	1. [Abstract Class Injection](#abstractClassInjection)
-10. [Collections](#Collections)
+11. [Collections](#Collections)
 	1. [Sorting](#Comparator)
-11. [Cache](#cache)
+	2. [List remove itens](#list-remove-items)
+12. [Cache](#cache)
 
 
 
@@ -182,6 +184,14 @@ Map<Tuple, List<BlogPost>> postsPerTypeAndAuthor = posts.stream()
 	.collect(groupingBy(post -> new Tuple(post.getType(), post.getAuthor())));
 ```
 
+###### #takewhile
+```java
+Stream.of("cat", "dog", "elephant", "fox", "rabbit", "duck")
+  .takeWhile(n -> n.length() == 3)
+  .forEach(System.out::println);
+
+//output cat dog
+```
 ###### #reduce
 ```java
 // Stream to reduce
@@ -226,9 +236,6 @@ List<String> l = Optional.ofNullable(collection)
 	.orElseGet(Collections::emptyList);
 ```
 
-
-
-----8
 
 ----
 #### #Validators 
@@ -955,7 +962,41 @@ var set2 = new HashSet<>(Arrays.asList(1, 9, 8, 4));
 set1.retainAll(set2);
 // set1 == [1, 4]
 ```
+######  #list-remove-items
+```Java
+List<String> fruits = new ArrayList<>();
+fruits.add("Apple");
+fruits.add(null);
+fruits.add("Banana");
+fruits.add(null);
 
+fruits.removeIf(Objects::isNull);
+
+assertEquals(fruits.size(), 2);
+
+List<String> fruits = new ArrayList<>();
+fruits.add("Apple");
+fruits.add(null);
+fruits.add("Banana");
+fruits.add(null);
+
+while (fruits.remove(null));
+
+assertEquals(fruits.size(), 2);
+
+List<String> fruits = new ArrayList<>();
+fruits.add("Apple");
+fruits.add(null);
+fruits.add("Banana");
+fruits.add(null);
+
+List<String> listWithoutNull = fruits
+        .stream()
+        .filter(Objects::nonNull)
+        .collect(Collectors.toList());
+
+assertEquals(listWithoutNull.size(), 2);
+```
 ###### #cache
 Cache Strategy for reactive projects
 - https://www.baeldung.com/spring-webflux-cacheable
