@@ -145,3 +145,12 @@ cf ssh app #entry container
 (inside container)$ host 1.app.apps.internal
 
 ```
+
+### APP ENV variables
+```sh
+# Show env variables
+cf env APP_NAME
+
+# Set an env variable for an app
+cf set-env APP_NAME ENV_VAR_NAME ENV_VAR_VALUE
+```

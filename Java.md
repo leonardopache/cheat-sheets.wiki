@@ -51,7 +51,13 @@ Collections of useful snipped used in some moment and kept as know-how...
 ```
 
 ----
-
+List 'java' process using network
+```sh
+# `-n` flag is for displaying IP addresses instead of host names.
+# `-P` flag is for displaying raw port numbers
+# 
+lsof -i -P | grep LISTEN | grep java
+```
 #### #lambda  
 
 ```java
@@ -121,6 +127,12 @@ List<Policy> policiesResponse = policiesAndRulesMap.entrySet()
 */
 ```
 
+###### #collections-to-string
+```java
+Stream.of("cat", "dog", "elephant", "fox", "rabbit", "duck")
+  .collect(Collectors.joining(","))
+//output "cat,dog,elephant,fox,rabbit,duck"
+```
 ###### #summarizingLong
 ```Java
 // SummaryStatistics to get Max and Min for a list

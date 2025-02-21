@@ -20,3 +20,20 @@ docker run \
     -d mongo:latest
 ```
 
+Replica set - docker-compose.yml
+```yml
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mongodb-rs
+    ports:
+      - '27017:27017'
+    command: mongod --replSet rs0
+    healthcheck:
+      test: |
+        mongosh --eval "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"
+      start_period: 0s
+      interval: 500ms
+      timeout: 5s
+      retries: 5
+```

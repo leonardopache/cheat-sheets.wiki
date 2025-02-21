@@ -11,6 +11,7 @@ Command  | Description
 |`$> git checkout -b branch-name origin/branch-name`|Checkout remote branch|
 |`$> git branch`|Show branches local|
 |`$> git branch --delete <branchname>`|Delete branch local|
+|`$> git branch -D git branch   `|Delete all other branches - the current branch won't be deleted \[git branch between \``]|
 |`$> git for-each-ref --format='%(if)%(authorname)%(then)%(authorname)%(end): %(refname)' --sort=authorname`|List branches remote and local with author|
 |`$> git log -p`|Show history |
 |`$> git push \|\| git push origin/master`|Push (send to repository)|
@@ -25,6 +26,7 @@ Command  | Description
 |`$> git checkout HEAD -- my-file`|Reset to head only one file |
 |`$> git config --get remote.origin.url` <br> `$> git config --global -e`|Show complete URL of repository <br> Open editor with config global information|
 |`$> git fetch --all`<br>`$> git pull --no-commit`<br>`$> git reset --hard '@{u}'`|Update branch cleaning local changes and not merging|
+|`$> git reset --hart 'commit hash'`<br>`$> git push --force origin 'branch name'`|Reset branch cleaning previous commit and push|
 |`$> git diff --cached --diff-filter=ACMR --name-only -- "*.java"`|Show list of files changed |
 |`$> git log branc1..branch2 --pretty=format:"%h%x09%an%x09%ad%x09%s"`|Show difference between two branches  in line with only important information|
 |....|Git branch link|
