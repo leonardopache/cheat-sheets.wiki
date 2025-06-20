@@ -5,13 +5,14 @@
 2. [Streams](#stream)
 	1. [Transformation of `List<a<b>> to List<b<a>>`](#streamReverse)
 	2. [Collect Max/Min with summarizing](#summarizingLong)
-	3. [Collect Partitioning](#partitioningBy)
-	4. [Collect Counting](#collectors-downstream)
-	5. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
-	6. [Stream TakeWhile](#takewhile)
-	7. [Stream reduce](#reduce)
-	8. [Stream flatten](#flatmap)
-	9. [NPE-Safe stream / collections](#null-safe-collections-stream)
+	3. [Collect toMap](#toMap)
+	4. [Collect Partitioning](#partitioningBy)
+	5. [Collect Counting](#collectors-downstream)
+	6. [Collector GroupBy to EnumMap](#stream-collectors-groupby)
+	7. [Stream TakeWhile](#takewhile)
+	8. [Stream reduce](#reduce)
+	9. [Stream flatten](#flatmap)
+	10. [NPE-Safe stream / collections](#null-safe-collections-stream)
 4. [Constraints Validators](#Validators)
 	1. [hibernate-validator or spring-boot-starter-validation](#constraints-validators)
 5. [Deserializer - Jackson](#jackson)
@@ -147,7 +148,32 @@ LongSummaryStatistics collect = bookings.stream()
 LocalDate from = LocalDate.ofEpochDay(collect.getMin());  
 LocalDate to = LocalDate.ofEpochDay(collect.getMax());
 ```
+###### #toMap
+``` java
+List<Master> listMasterDetails = List.of(new Master("name", List.of(new Detail("type"))))
+Ex1.
+Map<String, List<String>> mapped = listMasterDetails.stream()  
+        .collect(Collectors.toMap(  
+                Master::name,  
+                master -> master.details.stream()  
+                            .map(Detail::type)  
+                            .toList()  
+                ,
+                (x1, x2) -> Stream.concat(x1.stream(), x2.stream()).toList())  //applying the merge function
+        )
 
+Ex2.
+Map<String, String> mapped = listMasterDetails.stream()  
+        .collect(Collectors.toMap(  
+                Master::name,  
+                master -> master.details.stream()  
+                            .map(Detail::type)  
+                            .collect(Collectors.joining(" - "))  
+				,
+				(a, b) -> a.concat(" - ").concat(b))  //applying the merge function
+        )
+
+```
 ###### #partitioningBy
 ```Java
 // PartitioningBy to collect

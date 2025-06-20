@@ -188,3 +188,15 @@ db.policies.find({"hitCounts": {"$regex": '0'}})
     
     
 ```
+
+``` js
+/*count registry to delete */
+db.vips.find(
+{
+	"lastModifiedDate":{$exists:false}, 
+	"_id.loadBalancer": "sdea-lbasp-p101.sys.schwarz"
+})
+.count()
+
+
+```

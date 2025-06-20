@@ -89,6 +89,18 @@ val dt = "2025-01-09 09:43:33.000 UTC"
 val format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS z") 
 println(LocalDateTime.parse(dt, format))
 ```
+Possible solution for set audit modified date during the save repository
+```java
+//one problem, the property need to be var and not v
+entities.mapNotNull { document ->  
+    document::class.memberProperties  
+        .find { it.name == "modifiedDateTime" }  
+        ?.takeIf { it is kotlin.reflect.KMutableProperty1<*, *> }  
+        ?.apply { isAccessible = true }  
+        ?.let { (it as kotlin.reflect.KMutableProperty1<*, *>).setter.call(document, Clock.System.now().toString()) }  
+        ?.let { document }  
+}
+```
 #### REST api
 ```
 // Configuration
