@@ -1,1 +1,1 @@
-___ This is a sample footer
+___ Personal development notes and quick command references.

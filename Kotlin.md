@@ -1,4 +1,10 @@
 
+[[Home]]
+
+## Kotlin Cheatsheet
+
+Short examples for file handling, JSON serialization, and API placeholders. The code below keeps the original snippets, but the sections now explain when to use them.
+
 #### Read file
 ```kotlin
 
@@ -19,6 +25,8 @@ val lines = File(fileName).readLines()
 val text = File(fileName).inputStream().readBytes().toString(Charsets.UTF_8)
 val text = File(fileName).readText(Charsets.UTF_8)
 ```
+
+Use resource loading when the file is bundled with the application (for example `file.txt` inside `resources`). Use `File(fileName)` when reading a path such as `./tmp/hello-world.txt` from the filesystem.
 
 #### Json   kotlinx.serialization.json.Json
 ```kotlin
@@ -65,6 +73,12 @@ val result = ResultWrapper(
 )  
 val dataClassToStrJson = Json.encodeToString(result)
 ```
+
+Sample mapping idea:
+
+- `preview`, `value`, and `result` are top-level fields.
+- `UserName` in JSON is a good candidate for a custom serializer or `@SerialName` if the real payload uses mixed casing.
+
 #### LocalDateTime Serializer
 ```kotlin
 object UTCDateTimeStringSerializer: KSerializer<LocalDateTime> {  
@@ -89,7 +103,8 @@ val dt = "2025-01-09 09:43:33.000 UTC"
 val format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS z") 
 println(LocalDateTime.parse(dt, format))
 ```
-Possible solution for set audit modified date during the save repository
+
+Possible solution for setting an audit `modifiedDateTime` during repository save:
 ```java
 //one problem, the property need to be var and not v
 entities.mapNotNull { document ->  
@@ -101,6 +116,9 @@ entities.mapNotNull { document ->
         ?.let { document }  
 }
 ```
+
+This approach uses reflection, so it is flexible but more fragile than explicit field updates. Prefer a typed interface when the model is under your control.
+
 #### REST api
 ```
 // Configuration
@@ -109,6 +127,8 @@ entities.mapNotNull { document ->
 // Client 
 // Error handling 
 ```
+
+Use this section as a template: keep one example for server routes, one for a client call, and one for error mapping.
 
 #### WebSockets api
 ```
@@ -119,6 +139,8 @@ entities.mapNotNull { document ->
 // Error handling 
 ```
 
+Good fit for real-time flows such as `John` editing a shared document while `Jane` sees updates immediately.
+
 #### Server-Sent Events api
 ```
 // Configuration
@@ -127,3 +149,5 @@ entities.mapNotNull { document ->
 // Client 
 // Error handling 
 ```
+
+Good fit for one-way server updates such as build progress, notifications, or log streaming.

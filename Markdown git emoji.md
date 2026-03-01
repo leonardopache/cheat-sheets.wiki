@@ -1,4 +1,10 @@
+[[Home]]
+## Markdown / Git Emoji Reference
+
+Use these emoji shortcuts in PR reviews and issue comments to signal intent quickly.
+
 [Complete List](https://gist.github.com/rxaviers/7360908)
+
 ##### My Special for Code Review:
 
 | Reason                                 | emoji                                                  |
@@ -12,3 +18,8 @@
 | Not clear or complex                   | 😔 `:pensive:`                                         |
 | Cosmetic                               |                                                        |
 
+Quick examples:
+
+- `:bulb:` for an optional alternative.
+- `:warning:` for a likely improvement.
+- `:bug:` or `:boom:` when behavior is incorrect.

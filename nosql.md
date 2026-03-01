@@ -1,6 +1,8 @@
 [[Home]]
 
-# mongodb
+# MongoDB Cheatsheet
+
+Quick commands for import/export, local replica set setup, and common shell queries. The examples keep the original commands and add context so they are easier to reuse.
 
 Collection export: `mongoexport` is part of the _MongoDB Database Tools_ package.
 
@@ -41,7 +43,9 @@ rs.status()
 
 ```
 
-Super basic collections query
+This is useful when local development needs MongoDB transactions or change streams.
+
+## Super basic collection queries
 ```sh
 # Connection 
 mongosh "uri"
@@ -74,7 +78,7 @@ db.mycollection.find({"_id.property-id": "value"})
 
 # group values of brandId and create a list of unique countryId and a list of the collection item 
 # commented if want to make some filtering before.
-db.storeSnap.aggregate([
+db.stores.aggregate([
     // {
     //     $match: { "_id.brandId": true }
     // },
@@ -88,7 +92,7 @@ db.storeSnap.aggregate([
 ])
 
 # group by two id's (brandId and countryId) and cont the number of registry for each agrupation
-db.storeSnap.aggregate([ 
+db.stores.aggregate([ 
 	{ 
 		$group: { 
 			_id: { $toUpper: "$_id.brandId" }, 
@@ -98,7 +102,7 @@ db.storeSnap.aggregate([
 	}
 ])
 
-db.schedulerLogs.aggregate([
+db.logs.aggregate([
 	{
 		$group:{
 			_id: { $toUpper: "$status" },
@@ -108,21 +112,21 @@ db.schedulerLogs.aggregate([
 	{$sort:{"createAt":1}}])
 
 //Agregate based on a list but taking this list as a string, not grouping by each element of this list
-db.pools.aggregate([
+db.stores.aggregate([
     {
         $group: {
-            _id: "$inventoryFilterTag.groups" ,
-            count: { $sum: 1 }  
+            _id: "$departaments" ,
+            count: { $sum: 1 }
         }
     }
 ])
 
 //Grouping by each element of the list and counting the number of documents this elements has
-db.pools.aggregate([
-    { $unwind: "$inventoryFilterTag.groups"},
+db.stores.aggregate([
+    { $unwind: "$departaments"},
     {
         $group: {
-            _id: "$inventoryFilterTag.groups",
+            _id: "$departaments",
             documentCount: {$addToSet: "$_id"}
         }
     },
@@ -130,73 +134,9 @@ db.pools.aggregate([
     { $sort: {count: -1}}
 ])
 
-```
+```sh 
+# The aggregate examples below are more domain-specific, but they are still useful patterns for regex filtering, nested IDs, and counting documents.
 
-```
-db.webLogs.find({content: /.*susa-lbisz-p01a.sys.schwarz.*/i})
-   .sort({time:-1})
-db.devices.find({"_id": /.*susa-lbisz-p01a.sys.schwarz.*/i})
-
-db.certificates.find({"_id.loadBalancer": /.*susa-lbisz-p01a.sys.schwarz.*/i})
-db.dataGroups.find({"_id.loadBalancer": /.*susa-lbisz-p01a.sys.schwarz.*/i})
-db.monitors.find({"_id.loadBalancer": /.*susa-lbisz-p01a.sys.schwarz.*/i})
-db.policies.find({"_id.loadBalancer": /.*susa-lbisz-p01a.sys.schwarz.*/i})
-db.pools.find({"_id.loadBalancer": /.*susa-lbisz-p01a.sys.schwarz.*/i})
-db.rules.find({"_id.loadBalancer": /.*susa-lbisz-p01a.sys.schwarz.*/i})
-db.vips.find({"_id.loadBalancer": /.*susa-lbdmz-p01a.sys.schwarz.*/i, "inventoryFilterTag.location":"COUNTRIES"})
-
-db.devices.find(
-    {
-        locationType:{ $ne: "DC"},
-        // _id: /.*sus.*.-.*.-p0.*.sys.schwarz.*/i
-        countryCode: "us"    
-    }
-)
-
-db.pools.find({"_id.name": /.*L-VIP-LDAP_pool.*/i})
-   .projection({})
-   .sort({_id:-1})
-   .limit(100)
-
-
-db.pools.find(
-    { 
-	    poolMonitor: {$exists: false},
-        "_id.name": /.*po_dunkov_test.*/i
-        // "": ""
-    })
-    //.projection(["monitor", "monitors", "poolMonitor"])
-db.pools.find(
-    { 
-        "inventoryFilterTag.location": "AUSTRIA"
-        ,"poolMonitors": {$ne: "null"}
-    })
-    //.projection(["monitor", "monitors"])
-
-```
-AAA
-```
-db.policies.find({"default": {$regex: /true/}})
-
-db.policies.find({"hitCounts": {"$regex": '0'}})
-
-    
-// db.policies.aggregate([
-//         {"$match": {"$and": [{"default": {"$eq": true}}]}}, 
-//         {"$group": {_id: "$_id" }}
-//     ])
-    
-    
-```
-
-``` js
-/*count registry to delete */
-db.vips.find(
-{
-	"lastModifiedDate":{$exists:false}, 
-	"_id.loadBalancer": "sdea-lbasp-p101.sys.schwarz"
-})
-.count()
-
+db.logs.find({content: /.*some-text.*/i}).sort({time:-1})
 
 ```

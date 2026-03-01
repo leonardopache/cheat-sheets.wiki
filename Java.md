@@ -1,5 +1,9 @@
 [[Home]]
 
+## Java Cheatsheet
+
+Focused notes for streams, validation, Jackson, JUnit, WebFlux, collections, and a few Spring patterns. The original examples are preserved and grouped so they are easier to revisit later.
+
 ## Contents
 1. [Lambda](#lambda)
 2. [Streams](#stream)
@@ -48,11 +52,11 @@
 ----
 _My notes for the future_
 ```
-Collections of useful snipped used in some moment and kept as know-how...
+Collections of useful snippets used in real work and kept as reusable know-how.
 ```
 
 ----
-List 'java' process using network
+List a Java process using network ports
 ```sh
 # `-n` flag is for displaying IP addresses instead of host names.
 # `-P` flag is for displaying raw port numbers
@@ -60,6 +64,8 @@ List 'java' process using network
 lsof -i -P | grep LISTEN | grep java
 ```
 #### #lambda  
+
+Use this when the method expects a functional interface such as `Predicate`, `Function`, or `Consumer`.
 
 ```java
 (parameter1, parameter2) -> { code block }
@@ -72,6 +78,8 @@ Arrays.asList (1, 2, 3, 4).stream ().forEach (System.out::println);
 
 ----
 #### #stream
+
+The stream section is the biggest one in this file. It mixes simple examples with real production transformations, so the short heading notes explain the intent before each snippet.
 
 ##TODO list
 // Infinite Stream https://www.javadevjournal.com/java/infinite-stream-with-java-8/
@@ -1038,4 +1046,4 @@ assertEquals(listWithoutNull.size(), 2);
 ###### #cache
 Cache Strategy for reactive projects
 - https://www.baeldung.com/spring-webflux-cacheable
-- 
+- Add a concrete cache invalidation example here when the pattern becomes stable in a real project.

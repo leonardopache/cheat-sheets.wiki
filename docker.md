@@ -1,6 +1,9 @@
 [[Home]]
 
 # Docker Cheatsheet
+
+Small local containers that are useful for development. The commands below are ready to copy and then adjust names or ports.
+
 #### PostgresDB
 ```sh
 docker run \
@@ -12,6 +15,8 @@ docker run \
     -d postgres
 ```
 
+Example use case: run a disposable PostgreSQL instance for a `HelloWorld` service on local port `5455`.
+
 #### MongoDB
 ```sh
 docker run \
@@ -19,6 +24,8 @@ docker run \
     -p 17017:27017 \
     -d mongo:latest
 ```
+
+Example use case: run MongoDB locally for testing `FooService` without installing MongoDB directly on the machine.
 
 Replica set - docker-compose.yml
 ```yml
@@ -37,3 +44,5 @@ services:
       timeout: 5s
       retries: 5
 ```
+
+The health check auto-initializes the replica set. That is useful when testing change streams, transactions, or application code that requires replica set mode.

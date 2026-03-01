@@ -1,5 +1,11 @@
 [[Home]]
 
+# Cloud Foundry CLI Cheatsheet
+
+Common commands for logging in, deploying apps, checking logs, managing services, and working with internal networking.
+
+## Basic Workflow
+
 ```sh
 # Login to cloud Foundry Instance
 cf login --sso
@@ -26,8 +32,12 @@ cf scale APP_NAME --process pn -i [COUNT]
 cf buildpacks
 
 ```
-### Logs
-```
+
+Typical sequence: log in, target the org/space, deploy `hello-world-api`, then restage or restart only when you need to refresh buildpacks or environment bindings.
+
+## Logs
+
+```sh
 # Tail the log
 cf logs APP_NAME
 
@@ -37,8 +47,14 @@ cf logs APP_NAME --recent
 # Filtering logs
 cf logs APP_NAME | grep INFO
 ```
-### Create SSH tunnel
-```
+
+Use `--recent` when you need a snapshot and plain `cf logs` when you need a live stream.
+
+## Create SSH tunnel
+
+Use this flow when a bound service (such as PostgreSQL) is only reachable from inside the platform.
+
+```sh
 cf logion --sso
 cf target [-o ORG] [-s SPACE]
 cf apps
@@ -47,7 +63,10 @@ cf ssh [APP-NAME] -L [LOCAL_PORT]:[INSTANCE_PSQL_HOST]:[INSTANCE_PSQL_PORT]
 
 ```
 
-### [WIP] Deploy app into CF
+## [WIP] Deploy app into CF
+
+These are the same deployment commands kept together as a quick copy block.
+
 ```
 -- Login
 cf logion --sso
@@ -57,7 +76,11 @@ cf target [-o ORG] [-s SPACE]
 cf login --sso && cf target -o [ORG] -s [STAGE]
 
 ```
-### Services
+
+## Services
+
+This section covers discovery, binding, and service-key based access.
+
 ```
 cf target -s [stage]
 cf services
@@ -78,14 +101,24 @@ cf service-key MY-DB EXTERNAL-ACCESS-KEY
 cf service SERVICE_INSTANCE
 
 ```
-### APP 
+
+Example: bind `orders-api` to `orders-db`, then run `cf restage orders-api` so the container receives the updated service credentials.
+
+## APP
+
 ```
 cf target -s [stage]
 cf app [app-name]
 
 cf start [app-name]
 ```
-### Restoring 
+
+Use `cf app [app-name]` as the quick health check for routes, instances, and crash information.
+
+## Restoring
+
+Rollback can be done by reading revision data and creating a deployment against an older revision.
+
 ```sh
 # List deployed revisions for an app
 cf app APP-NAME --guid
@@ -109,12 +142,19 @@ cf curl v3/deployments \
       }
     }'
 ```
-### Curl
+
+## Curl
+
 [API-CF](https://v3-apidocs.cloudfoundry.org/version/3.36.0/index.html)
+
+Use `cf curl` when the regular CLI does not expose the feature you need but the CF API does.
+
 ```sh
 
 ```
-### Network policy
+
+## Network policy
+
 ```sh 
 
 # To add a policy that allows direct network traffic from one app to another, run:
@@ -131,8 +171,13 @@ cf remove-network-policy SOURCE-APP DESTINATION-APP -s DESTINATION-SPACE-NAME -o
 
 
 ```
-### Internal container-to-container routes
+
+Example: allow `gateway-app` to call `inventory-app` directly on an internal TCP port.
+
+## Internal container-to-container routes
+
 Cloud Foundry apps can communicate with each other securely and directly over internal routes that never leave the platform. Apps running on Windows cells cannot use internal, container-to-container routes.
+
 ```sh
 # To create an internal route, run:
 cf map-route app apps.internal --hostname app
@@ -146,7 +191,8 @@ cf ssh app #entry container
 
 ```
 
-### APP ENV variables
+## APP ENV variables
+
 ```sh
 # Show env variables
 cf env APP_NAME
@@ -154,3 +200,17 @@ cf env APP_NAME
 # Set an env variable for an app
 cf set-env APP_NAME ENV_VAR_NAME ENV_VAR_VALUE
 ```
+
+Set env vars for simple flags or app configuration, then restage or restart when required by the app lifecycle.
+
+## Domains and routes
+
+```sh
+# List the domains available to your targeted org
+cf domains
+
+# Map a route from an app to a domain
+cf map-route APP_NAME DOMAIN_NAME [--hostname HOST_NAME]
+```
+
+Use this when you need to check which shared domains exist before exposing `APP_NAME` at a host such as `api.DOMAIN_NAME`.

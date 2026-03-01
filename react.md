@@ -1,6 +1,10 @@
 [[Home]]
 
-Init project 
+# React Cheatsheet
+
+Quick setup notes for React projects, local development commands, and a few reminders for props, data flow, and routing.
+
+## Init project
 ```bash
 # Simple React app
 npm init react-app [app-name]
@@ -18,7 +22,9 @@ npx create-next-app [app-name]
 
 ```
 
-Install - Start - Debug
+Use names like `hello-world-ui` or `john-dashboard` instead of generic placeholders when creating a new app.
+
+## Install - Start - Debug
 ```bash
 #Starts the development server.
 npm start # or >yarn start 
@@ -37,6 +43,8 @@ nodemon [node app file]
 
 ```
 
+## References
+
 Documentación oficial React.js
 https://reactjs.org/docs/getting-started.html
 2.Documentación oficial Create React App
@@ -53,6 +61,8 @@ https://reactrouter.com/web/guides/quick-star
 7.Add on to reactjs chrome
 https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi?hl=en
 
+## Project reminders
+
 -- Components in separated folder
 -- Data json in separated folder
 
@@ -61,6 +71,10 @@ APP -> navbar
     -> searchbar
     -> seasonfilter
     -> episodeList   -> {episode,...}
+
+Example tree:
+
+`App -> Navbar -> SearchBar -> UserList -> UserCard`
 
 
 --converting array of data in components
@@ -83,6 +97,8 @@ APP -> navbar
 
 --remove html tag with dangerousSetInnerHTML 
     dangerousSetInnerHTML={{ __html: attribute1}}
+
+Only use `dangerouslySetInnerHTML` when the HTML is trusted or sanitized.
     
 Liberia nativa 
     functio fetch 
@@ -117,3 +133,5 @@ npm install react-router-dom
 <ul>
     {list.map(l => <li >{l}</li>)}
 </ul>
+
+Use `key` values that come from stable IDs when possible, not just the array index.

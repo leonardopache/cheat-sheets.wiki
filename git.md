@@ -2,46 +2,329 @@
 
 # Git Cheatsheet
 
+This page keeps the original commands but groups them by intent so they are easier to scan during daily work.
 
-Command  | Description 
-------------- | -------------
-|`$> git config --global credential.helper manager-core\` | Set git window credential Manager, in first push ask for token|
-|`$> git branch -v -a \|\| git fetch` <br> `$> git fetch --all --prune`| it shows all branches available for checkout --all update local with remote data --prune clean deleted branch|
-|`$> git checkout brancheName`|Switch with branches|
-|`$> git checkout -b branch-name origin/branch-name`|Checkout remote branch|
-|`$> git branch`|Show branches local|
-|`$> git branch --delete <branchname>`|Delete branch local|
-|`$> git branch -D git branch   `|Delete all other branches - the current branch won't be deleted \[git branch between \``]|
-|`$> git for-each-ref --format='%(if)%(authorname)%(then)%(authorname)%(end): %(refname)' --sort=authorname`|List branches remote and local with author|
-|`$> git log -p`|Show history |
-|`$> git push \|\| git push origin/master`|Push (send to repository)|
-|`$> git pull` <br>`$> git pull --rebase`|Pull (update)|
-|`$> git commit -m "commity msg"`|Commit with message|
-|`$> git reset HEAD <directoryName>`|Reset with the HEAD version|
-|`$> git checkout -- <archivo> `|Reset file|
-|`$> git log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit`|Such a beautiful graph historic|
-|`$> git diff --name-only branch1 branch2`|Just file names, without print the content diff|
-|`$> git diff --stat hash1/branch1 hash2/branch2`|Show the statistics of difference between two commits or branches|
-|`$> git merge --abort` \|\| `git reset --hard`|...|
-|`$> git checkout HEAD -- my-file`|Reset to head only one file |
-|`$> git config --get remote.origin.url` <br> `$> git config --global -e`|Show complete URL of repository <br> Open editor with config global information|
-|`$> git fetch --all`<br>`$> git pull --no-commit`<br>`$> git reset --hard '@{u}'`|Update branch cleaning local changes and not merging|
-|`$> git reset --hart 'commit hash'`<br>`$> git push --force origin 'branch name'`|Reset branch cleaning previous commit and push|
-|`$> git diff --cached --diff-filter=ACMR --name-only -- "*.java"`|Show list of files changed |
-|`$> git log branc1..branch2 --pretty=format:"%h%x09%an%x09%ad%x09%s"`|Show difference between two branches  in line with only important information|
-|....|Git branch link|
-|Git merge feature in master<br> `$> git checkout master` <br> `$> git merge feature` <br> If conflict <br> #### To select the changes done in master <br> `$> git checkout --ours {file_name or .(all)}` <br> #### To select the changes done in feature <br> `$> git checkout --theirs {file_name or .(all)}` <br> then <br> `$> git add {file_name or .(all)}` <br> `$> git merge --continue` |Merge easy solve conflict command line|
-|Git Rebase master in feature <br>`$> git checkout feature` <br> `$> git rebase master` <br> if conflict <br> To select the changes done in master <br> `$> git checkout --ours {file_name or .(all)}` <br> To select the changes done in feature <br> `$> git checkout --theirs {file_name or .(all)}` <br> then <br> `$> git add {file_name or .(all)}` <br> `$> git rebase --continue` |Rebase easy solve conflict command line| 
-|`$> git config --global alias.st "status"`|Create alias|
-|`$> git stash save -u name_relevante_for_identification`|Create the stash with an identification name. (-u or --include-untracked)  |
-|`$> git stash list`| To see the stash list|
-|`$> git stash pop`  \|\|  `$>git stash pop stash@{n} `|Apply the changes stashed and remove from stash list. `stash@{n}` choose N when more the one stash in the list|
-|`$> git stash apply`  \|\|  `$>git stash apply stash@{n} `| Apply the changes and keep it in the stash list. `stash@{n}` choose N when more the one stash in the list|
-|`$> git stash show stash@{N}`  \|\|  `$>git stash show -p stash@{N}`| See files on stash number and `-p or --patch` to see diff  |
-|`$> git reset HEAD -- <file or directory>`<br> `$> git restore --staged <file or directory>`|If you need to remove a single file from the staging area. Keep the changes|
-|`$> git init`<br>`$> git add . `<br>`$> git commit -m ""`<br>`$> git remote add origin <URL.git>`<br>`$> git branch --set-upstream-to=origin/<branch> <branch>`<br>`$> git pull --rebase` <br> `$> git push`|Push code to new repository|
-|`$> git fetch -p (prune)`|Remove ref for local branch not in remote |
-|`$> git fetch -p && for branch in $(git for-each-ref --format '%(refname) %(upstream:track)' refs/heads \| awk '$2 == "[gone]" {sub("refs/heads/", "", $1); print $1}'); do echo $branch; done`|List all branches not ref. with a remote. <br> To delete the listed, change the echo for a git branch -D command ( git branch -D $branch)|
-|`$> git rebase -i HEAD~X`|It Rebase squash <br> In the branch from HEAD until X commits you want to squash in only one. <br> X is the number of commits to squash.<br> In the editor msg change the lines with "pick" to "squash" all lines marked as squash will be combine|
-|`$> git merge --squash [branch/name]`|It Merge squash <br> After the merge create a commit and it will the only one.|
-|`$> git checkout feature/branch` <br>`$> git rebase --onto develop feature/branch`|Rebasing the checkout branch (feature) OnTopOf some branch (develop)|
+## Setup and inspection
+
+Set the Git credential helper on Windows so the first authenticated push can store the token:
+
+```sh
+$> git config --global credential.helper manager-core\
+```
+
+List local and remote branches, refresh remote refs, and remove deleted remote references:
+
+```sh
+$> git branch -v -a || git fetch
+$> git fetch --all --prune
+```
+
+List branches with author information:
+
+```sh
+$> git for-each-ref --format='%(if)%(authorname)%(then)%(authorname)%(end): %(refname)' --sort=authorname
+```
+
+Inspect repository configuration:
+
+```sh
+$> git config --get remote.origin.url
+$> git config --global -e
+```
+
+Create a short alias:
+
+```sh
+$> git config --global alias.st "status"
+```
+
+## Branching
+
+Switch branches:
+
+```sh
+$> git checkout brancheName
+```
+
+Create a local branch from a remote branch:
+
+```sh
+$> git checkout -b branch-name origin/branch-name
+```
+
+Show local branches:
+
+```sh
+$> git branch
+```
+
+Delete a local branch:
+
+```sh
+$> git branch --delete <branchname>
+```
+
+Delete local branches with force (the note in the original file implies using this to remove extra branches):
+
+```sh
+$> git branch -D git branch
+```
+
+Remove local references for branches that no longer exist on remote:
+
+```sh
+$> git fetch -p (prune)
+```
+
+List local branches whose upstream branch is gone:
+
+```sh
+$> git fetch -p && for branch in $(git for-each-ref --format '%(refname) %(upstream:track)' refs/heads | awk '$2 == "[gone]" {sub("refs/heads/", "", $1); print $1}'); do echo $branch; done
+```
+
+To actually delete them, replace `echo $branch` with `git branch -D $branch`.
+
+## History and diffs
+
+Show full patch history:
+
+```sh
+$> git log -p
+```
+
+Pretty graph view:
+
+```sh
+$> git log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+```
+
+Compare branch names only:
+
+```sh
+$> git diff --name-only branch1 branch2
+```
+
+Show diff statistics between two commits or branches:
+
+```sh
+$> git diff --stat hash1/branch1 hash2/branch2
+```
+
+Show staged Java files only:
+
+```sh
+$> git diff --cached --diff-filter=ACMR --name-only -- "*.java"
+```
+
+Show the commits that differ between two branches in a compact line format:
+
+```sh
+$> git log branc1..branch2 --pretty=format:"%h%x09%an%x09%ad%x09%s"
+```
+
+Reference note kept from the original sheet:
+
+`....` Git branch link
+
+## Sync with remote
+
+Push changes:
+
+```sh
+$> git push
+$> git push origin/master
+```
+
+Pull changes:
+
+```sh
+$> git pull
+$> git pull --rebase
+```
+
+Refresh the branch from upstream and discard local changes:
+
+```sh
+$> git fetch --all
+$> git pull --no-commit
+$> git reset --hard '@{u}'
+```
+
+## Commit and staging
+
+Create a commit:
+
+```sh
+$> git commit -m "commity msg"
+```
+
+Unstage a directory:
+
+```sh
+$> git reset HEAD <directoryName>
+```
+
+Unstage a file or directory while keeping the working copy changes:
+
+```sh
+$> git reset HEAD -- <file or directory>
+$> git restore --staged <file or directory>
+```
+
+Reset a specific file:
+
+```sh
+$> git checkout -- <archivo>
+```
+
+Reset one file back to `HEAD`:
+
+```sh
+$> git checkout HEAD -- my-file
+```
+
+## Reset and force operations
+
+Abort a merge or force-reset the branch:
+
+```sh
+$> git merge --abort
+git reset --hard
+```
+
+Reset to a commit and force-push the branch:
+
+```sh
+$> git reset --hart 'commit hash'
+$> git push --force origin 'branch name'
+```
+
+These commands are intentionally destructive. Use them only when you are sure rewriting history is acceptable.
+
+## Merge and rebase conflict flow
+
+Merge `feature` into `master` and resolve conflicts from the CLI:
+
+```sh
+$> git checkout master
+$> git merge feature
+```
+
+If there is a conflict:
+
+To select the changes done in `master`:
+
+```sh
+$> git checkout --ours {file_name or .(all)}
+```
+
+To select the changes done in `feature`:
+
+```sh
+$> git checkout --theirs {file_name or .(all)}
+```
+
+Then stage and continue:
+
+```sh
+$> git add {file_name or .(all)}
+$> git merge --continue
+```
+
+Rebase `feature` on top of `master` and resolve conflicts:
+
+```sh
+$> git checkout feature
+$> git rebase master
+```
+
+If there is a conflict:
+
+To select the changes done in `master`:
+
+```sh
+$> git checkout --ours {file_name or .(all)}
+```
+
+To select the changes done in `feature`:
+
+```sh
+$> git checkout --theirs {file_name or .(all)}
+```
+
+Then stage and continue:
+
+```sh
+$> git add {file_name or .(all)}
+$> git rebase --continue
+```
+
+Rebase-squash the last `X` commits:
+
+```sh
+$> git rebase -i HEAD~X
+```
+
+In the editor, change `pick` to `squash` for the commits that should be combined.
+
+Merge-squash another branch into the current one:
+
+```sh
+$> git merge --squash [branch/name]
+```
+
+Rebase the current feature branch onto another base branch:
+
+```sh
+$> git checkout feature/branch
+$> git rebase --onto develop feature/branch
+```
+
+## Stash
+
+Create a named stash, including untracked files:
+
+```sh
+$> git stash save -u name_relevante_for_identification
+```
+
+List stashes:
+
+```sh
+$> git stash list
+```
+
+Apply and remove the latest stash (or a specific stash):
+
+```sh
+$> git stash pop
+$>git stash pop stash@{n}
+```
+
+Apply a stash but keep it in the stash list:
+
+```sh
+$> git stash apply
+$>git stash apply stash@{n}
+```
+
+Inspect the content of a stash:
+
+```sh
+$> git stash show stash@{N}
+$>git stash show -p stash@{N}
+```
+
+## New repository flow
+
+Push code to a new remote repository:
+
+```sh
+$> git init
+$> git add .
+$> git commit -m ""
+$> git remote add origin <URL.git>
+$> git branch --set-upstream-to=origin/<branch> <branch>
+$> git pull --rebase
+$> git push
+```

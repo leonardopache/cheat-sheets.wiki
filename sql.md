@@ -2,6 +2,8 @@
 
 ### SQL Cheatsheet
 
+Mainly PostgreSQL-focused commands for connecting, dumping data, checking schema details, and quick string manipulation.
+
 ---
 ###### PSQL CONNECT
 
@@ -9,6 +11,8 @@
 
 EXAMPLE:
 ```C:\Program Files (x86)\pgAdmin 4\v4\runtime>  .\psql.exe 'postgresql://postgres:####@localhost:1234/db’```
+
+Example meaning: connect locally as `postgres` to a database running on port `1234`.
 
 ---
 ###### POSTGRES GENERATE UUID VALID V4 
@@ -30,6 +34,8 @@ pgsql>
 
 export full table 
 ```$ ```
+
+The first command is useful when you only want reproducible `INSERT` statements for a specific table.
 
 ---
 ###### PG ENUM Types complete:
@@ -149,3 +155,5 @@ FROM MyTable s
 -- update 
 
 ```
+
+This last block is still a reminder section. Add concrete `psql` commands here as they become part of your regular workflow.
