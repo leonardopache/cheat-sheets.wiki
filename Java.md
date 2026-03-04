@@ -42,6 +42,7 @@
 	1. [Sorting](#Comparator)
 	2. [List remove itens](#list-remove-items)
 12. [Cache](#cache)
+13. [Logs](#logs)
 
 
 
@@ -673,7 +674,23 @@ var listOfObjects = Mono.zip(objectsList.stream().map(this::returnMonoOfObject).
  // elements in both list are a copy
  listOfObjects == objectsList
 ```
+#fixZipProblemEmpty 
+when one of Zip part return empty the complete zip return empty, to avoid it could use the Optional type
+```java
+var coldCallOne = myService.getUsers(); // Return Mono<List<User>>
+var coldCallTwo = myService.getUsers(); // Return Mono<List<User>>
 
+Mono.zip(
+	coldCallOne.map(Optional::of)  
+		.defaultIfEmpty(Optional.empty()), 
+	coldCallTwo.map(Optional::of)
+		.defaultIfEmpty(Optional.empty())
+).map(tuple2 -> {
+	var userOne = tuple2.getT1.orElse(emptyList()); // When empty return Optional.empty else the List of user
+	var userTwo = tuple2.getT1.orElse(emptyList());
+	return ... // Whatever is needed
+	)
+```
 ###### #ListToFlux
 > From List to Flux
 ```java
@@ -713,7 +730,29 @@ Flux.just(1, 2, 3)
 	.delaySequence(Duration.ofSeconds(2));
 
 ```
+DelayUntil
 
+```java
+public Mono<String> updateUser(User userToSave) {
+    return userRepository.save(userToSave) // 1. First, save the user. This returns a Mono<User>.
+            .delayUntil(savedUser -> { // 2. Use delayUntil to trigger the audit log after the user is saved. 
+                // This block receives the result from saveUserMono (the savedUser object).
+                // We use it to create the audit log.
+                // The original stream will pause until this inner Mono completes.
+                return ReactorCoroutines.mono(
+                    EmptyCoroutineContext.INSTANCE,
+                    (scope, continuation) -> auditMessage.log(
+                        LoggerAction.UPDATE, 
+                        "admin", 
+                        "UserManagement", 
+                        "Updated user with ID: " + savedUser.getId(), // Use the savedUser here
+                        continuation
+                    )
+                );
+            })
+            .map(savedUser -> "User " + savedUser.getName() + " updated successfully."); // The savedUser is preserved and available here
+}
+```
 ###### #Webflux_API 
 Web client connection
 Client consumer sync and async services
@@ -1038,4 +1077,16 @@ assertEquals(listWithoutNull.size(), 2);
 ###### #cache
 Cache Strategy for reactive projects
 - https://www.baeldung.com/spring-webflux-cacheable
-- 
+
+
+
+###### #logs
+Java's Built-in SSL Debugger 
+```cmd
+java -Djavax.net.debug=all -jar your-application.jar
+JAVA_OPTS="-Djavax.net.debug=all"
+
+// To filter the log use `| grep` and the filter
+Ex. for inspecting cf app log removing the lines with hexa 
+cf logs APP | grep -v -E "ERR 0|OUT "
+```

@@ -10,5 +10,5 @@
 | Bug or error                           | 🐞 💥 `:boom:` 👻 `:ghost:` 🙅 `:no_good:`             |
 | Question                               | ❗ :exclamation: ❓ :question:                         |
 | Not clear or complex                   | 😔 `:pensive:`                                         |
-| Cosmetic                               |                                                        |
+| Funny                                  | 😜 `:stuck_out_tongue_winking_eye:`😁 `:grin:`😡 `:rage:`|
 

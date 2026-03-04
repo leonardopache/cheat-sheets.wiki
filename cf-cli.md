@@ -34,6 +34,9 @@ cf logs APP_NAME
 # Display recent logs and tasks
 cf logs APP_NAME --recent
 
+# get detailed information about your application
+CF_TRACE=true cf app <APP_NAME>
+
 # Filtering logs
 cf logs APP_NAME | grep INFO
 ```

@@ -52,6 +52,11 @@ show dbs
 # Show all collection name from the db
 db.getCollectionNames()
 
+# Finds "user", "User", "USER", etc. 
+# locale: "en_US" ->  Specifies the language rules 
+# strength: 2  -> Level 2 ignores case
+db.users.find({ username: "user" }).collation({ locale: "en_US", strength: 2});
+
 # Search
 db.mycollection.find({})
 db.mycollection.find({"property-to-filter":{$exists:true}});
