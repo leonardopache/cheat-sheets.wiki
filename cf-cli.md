@@ -49,6 +49,22 @@ cf env [APP-NAME] | grep \"uri\"\:\ \"postgres\:
 cf ssh [APP-NAME] -L [LOCAL_PORT]:[INSTANCE_PSQL_HOST]:[INSTANCE_PSQL_PORT]
 
 ```
+### Streaming direct into Instance
+```
+#copy heapdump from instance single command
+cf ssh app-api-stage -i 1 -c "curl -s localhost:8080/actuator/heapdump" > local_heapdump.hprof
+
+#copy heapdump from instance step by step
+#A. call endpoint and create file inside the instance
+cf ssh neptun-nst-api-prod -i 1 -c "curl -s -o heapdump.hprof localhost:8080/actuator/heapdump"
+
+#B. copy from remote to local
+cf ssh neptun-nst-api-prod -i 1 -c "cat heapdump.hprof" > local_heapdump.hprof
+
+#C. cleanup file from instance container
+cf ssh neptun-nst-api-prod -i 1 -c "rm heapdump.hprof"
+
+```
 
 ### [WIP] Deploy app into CF
 ```
